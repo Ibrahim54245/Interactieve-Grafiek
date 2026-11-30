@@ -4,6 +4,7 @@
   --red: #cf1016;
   --yellow: #eab308;
   --green: #22b982;
+  --field-neutral: #e8e5dd;
   --muted: #64748b;
   --line: #dce4ec;
   --surface: #ffffff;
@@ -785,18 +786,27 @@ body { animation: pageEnter .7s ease-out both; }
 .sector.active { fill: #eaf1f7; filter: drop-shadow(0 0 8px rgba(15,35,55,.12)); }
 
 .role-band {
+  fill: var(--field-neutral);
+  fill-opacity: .92;
   stroke: none;
   cursor: pointer;
-  transition: fill-opacity .18s ease, filter .18s ease;
+  transition: fill .18s ease, fill-opacity .18s ease, filter .18s ease;
 }
 
-.role-band.role-belangrijk { fill: #cf1016; fill-opacity: .42; }
-.role-band.role-beperkt { fill: var(--yellow); fill-opacity: .42; }
-.role-band.role-geen { fill: #22b982; fill-opacity: .42; }
+.role-band.role-belangrijk:hover,
+.role-band.role-belangrijk:focus-visible,
+.role-band.role-belangrijk.dot-hover { fill: var(--red); }
+.role-band.role-beperkt:hover,
+.role-band.role-beperkt:focus-visible,
+.role-band.role-beperkt.dot-hover { fill: var(--yellow); }
+.role-band.role-geen:hover,
+.role-band.role-geen:focus-visible,
+.role-band.role-geen.dot-hover { fill: var(--green); }
 
 .role-band:hover,
-.role-band:focus-visible {
-  fill-opacity: .68;
+.role-band:focus-visible,
+.role-band.dot-hover {
+  fill-opacity: .9;
   filter: drop-shadow(0 0 4px rgba(9,43,58,.18));
 }
 

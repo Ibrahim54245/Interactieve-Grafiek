@@ -305,6 +305,7 @@ const topicRoles = activeUser?.stats.topicRoles || Array(topics.length).fill(nul
 const topicConsequences = activeUser?.stats.topicConsequences ||
   Array.from({ length: topics.length }, () => ({ red: 0, orange: 0, green: 0 }));
 const markerElements = [];
+const highlightedBands = new WeakMap();
 let markersCleared = false;
 
 function annularSector(a, b, innerRadius, outerRadius) {
@@ -764,7 +765,37 @@ function getMarkerDetail(color, position) {
   };
 }
 
+function updateMarkerRoleHighlight(marker) {
+  const previousBand = highlightedBands.get(marker);
+  if (previousBand) previousBand.classList.remove('dot-hover');
+
+  const position = {
+    x: Number(marker.getAttribute('cx')),
+    y: Number(marker.getAttribute('cy'))
+  };
+  const target = getDropTarget(position);
+  if (target.topicIndex === null) {
+    highlightedBands.delete(marker);
+    return;
+  }
+
+  const role = consequenceRoles[marker.dataset.color];
+  const band = document.querySelector(`.role-band[data-topic="${target.topicIndex}"][data-role="${role}"]`);
+  if (!band) {
+    highlightedBands.delete(marker);
+    return;
+  }
+  band.classList.add('dot-hover');
+  highlightedBands.set(marker, band);
+}
+
+function clearMarkerRoleHighlight(marker) {
+  highlightedBands.get(marker)?.classList.remove('dot-hover');
+  highlightedBands.delete(marker);
+}
+
 function showMarkerTooltip(event, marker) {
+  updateMarkerRoleHighlight(marker);
   const detail = getMarkerDetail(marker.dataset.color, {
     x: Number(marker.getAttribute('cx')),
     y: Number(marker.getAttribute('cy'))
@@ -795,6 +826,7 @@ function createPlacedMarker(color, position, shouldSave = true) {
       const current = svgPoint(event);
       marker.setAttribute('cx', current.x);
       marker.setAttribute('cy', current.y);
+      showMarkerTooltip(event, marker);
       resetButton.classList.add('visible');
       return;
     }
@@ -811,7 +843,10 @@ function createPlacedMarker(color, position, shouldSave = true) {
   marker.addEventListener('pointerup', finishDrag);
   marker.addEventListener('pointercancel', finishDrag);
   marker.addEventListener('pointerenter', event => showMarkerTooltip(event, marker));
-  marker.addEventListener('pointerleave', hideTooltip);
+  marker.addEventListener('pointerleave', () => {
+    clearMarkerRoleHighlight(marker);
+    hideTooltip();
+  });
   marker.addEventListener('focus', () => {
     const rect = marker.getBoundingClientRect();
     showMarkerTooltip({
@@ -819,7 +854,10 @@ function createPlacedMarker(color, position, shouldSave = true) {
       clientY: rect.top + rect.height / 2
     }, marker);
   });
-  marker.addEventListener('blur', hideTooltip);
+  marker.addEventListener('blur', () => {
+    clearMarkerRoleHighlight(marker);
+    hideTooltip();
+  });
   marker.addEventListener('click', event => {
     event.stopPropagation();
     const target = getDropTarget({
