@@ -514,7 +514,7 @@ svg {
 
 .role-band {
   fill-opacity: .96;
-  stroke: var(--role-outline);
+  stroke: transparent;
   stroke-width: .8;
   cursor: pointer;
   transition: fill .18s ease, fill-opacity .18s ease, stroke .18s ease, stroke-width .18s ease, filter .18s ease;
