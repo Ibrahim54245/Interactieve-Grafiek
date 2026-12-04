@@ -578,7 +578,7 @@ svg {
   pointer-events: none;
 }
 
-.ring-title { font-size: 17px; }
+.ring-title { font-size: 18px; }
 
 .topic-icon {
   fill: var(--navy);

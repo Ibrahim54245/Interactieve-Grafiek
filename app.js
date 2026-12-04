@@ -549,6 +549,8 @@ topics.forEach(topic => {
   textPath.textContent = title;
   label.appendChild(textPath);
   document.getElementById('area-labels').appendChild(label);
+  textPath.setAttribute('textLength', String(label.getComputedTextLength() * 1.15));
+  textPath.setAttribute('lengthAdjust', 'spacing');
 });
 
 const svg = document.getElementById('graph');
