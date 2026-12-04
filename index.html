@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=gray-dividers-v2" />
+  <link rel="stylesheet" href="styles.css?v=auto-start-v3" />
 </head>
 <body>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
@@ -36,8 +36,8 @@
     </div>
   </section>
 
-  <!-- Laadscherm en startknop voor het openen van de interactieve grafiek. -->
-  <div id="start-screen" class="start-screen" role="dialog" aria-label="Startscherm">
+  <!-- Laadscherm dat automatisch verdwijnt zodra de grafiek klaar is. -->
+  <div id="start-screen" class="start-screen" role="status" aria-label="Grafiek wordt geladen">
     <div class="start-card">
       <div class="loading-orbit" aria-hidden="true">
         <span></span><span></span><span></span>
@@ -45,9 +45,6 @@
       </div>
       <p class="loading-label">Grafiek laden....</p>
       <div class="loading-track" aria-label="Laden"><div class="loading-progress"></div></div>
-      <button id="start-button" class="start-button" type="button" disabled>
-        <span>Start interactieve grafiek</span>
-      </button>
     </div>
   </div>
 
@@ -151,6 +148,6 @@
     <ol id="topic-stats" class="topic-stats"></ol>
   </aside>
 
-  <script src="app.js?v=remove-role-bands-v5"></script>
+  <script src="app.js?v=auto-start-v6"></script>
 </body>
 </html>

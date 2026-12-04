@@ -830,18 +830,8 @@ resetButton.addEventListener('click', () => {
 });
 window.addEventListener('beforeunload', saveMarkerPositions);
 
-// Beheer het laadscherm en open daarna de interactieve grafiek.
+// Verberg het laadscherm automatisch zodra de laadanimatie is afgerond.
 const startScreen = document.getElementById('start-screen');
-const startButton = document.getElementById('start-button');
-
-// Maak de knop direct beschikbaar, zodat de gebruiker nooit vastzit op het laadscherm.
-startButton.disabled = false;
-startButton.classList.add('ready');
-
-setTimeout(() => {
-  startButton.disabled = false;
-  startButton.classList.add('ready');
-}, 2900);
 
 function leaveStartScreen() {
   if (!document.body.contains(startScreen)) return;
@@ -850,18 +840,7 @@ function leaveStartScreen() {
   setTimeout(() => startScreen.remove(), 450);
 }
 
-startScreen.addEventListener('click', event => {
-  if (event.target === startScreen) leaveStartScreen();
-});
-
-startButton.addEventListener('click', leaveStartScreen);
-startButton.addEventListener('keydown', event => {
-  if (event.key === 'Enter' || event.key === ' ') leaveStartScreen();
-});
-
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && document.body.contains(startScreen)) leaveStartScreen();
-});
+setTimeout(leaveStartScreen, 2900);
 
 startScreen.addEventListener('transitionend', event => {
   if (event.propertyName === 'opacity' && startScreen.classList.contains('is-hidden')) {

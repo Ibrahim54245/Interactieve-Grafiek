@@ -535,7 +535,6 @@ svg {
 .legend-source:active { cursor: grabbing; }
 .legend-source:focus-visible,
 .reset-button:focus-visible,
-.start-button:focus-visible,
 .topic-close:focus-visible,
 .stats-close:focus-visible {
   outline: 3px solid #f59e0b;
@@ -656,36 +655,6 @@ svg {
   transform-origin: left;
   animation: loadingProgress 2.8s cubic-bezier(.2,.8,.2,1) forwards;
 }
-
-.start-button {
-  margin-top: 24px;
-  min-width: 280px;
-  border: 2px solid #092b3a;
-  border-radius: 999px;
-  padding: 14px 26px;
-  background: #092b3a;
-  color: #fff;
-  font: 700 17px "Segoe UI", Arial, sans-serif;
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
-  transition: .35s ease;
-  box-shadow: 0 14px 28px rgba(9,43,58,.22);
-}
-
-.start-button.ready {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-.start-button.ready:hover {
-  background: #075e73;
-  transform: translateY(-3px) scale(1.02);
-}
-
-.start-button.ready:active { transform: translateY(0) scale(.98); }
 
 @keyframes loadingProgress {
   0% { transform: scaleX(0); }
