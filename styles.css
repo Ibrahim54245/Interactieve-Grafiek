@@ -851,6 +851,23 @@ body { animation: pageEnter .7s ease-out both; }
   letter-spacing: .18em;
 }
 
+.topic-area {
+  display: inline-block;
+  margin: 0 0 8px;
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: #f1f5f9;
+  color: #41525a;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.topic-area[data-area="social"] { background: #e5e4f6; }
+.topic-area[data-area="physical"] { background: #d7f6e5; }
+.topic-area[data-area="digital"] { background: #fff8df; }
+.topic-area[data-area="research"] { background: #f4d2f3; }
+.topic-area[data-area="compliance"] { background: #d4f6f3; }
+
 .topic-focus h2 {
   margin: 7px 0 8px;
   font-size: clamp(25px,3vw,38px);
@@ -878,6 +895,12 @@ body { animation: pageEnter .7s ease-out both; }
 .topic-details h3 {
   margin: 0 0 8px;
   font-size: 16px;
+}
+
+.topic-details p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .topic-details ul {

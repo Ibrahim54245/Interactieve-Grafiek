@@ -8,80 +8,91 @@ const outer = 322;
 const topics = [
   {
     n: 1, title: '(On)gewenste\nomgangsvormen', a: -90, b: -57,
-    description: 'Iedereen moet kunnen leren en werken zonder intimidatie, pesten, discriminatie of ander gedrag dat grenzen overschrijdt. Ook gedrag via chat, e-mail of sociale media telt mee.',
-    examples: ['Herhaald kleineren, buitensluiten of bedreigen van een collega of student.', 'Ongewenste opmerkingen, aanrakingen, discriminerende grappen of druk om iets te doen.'],
-    consequences: ['Onveiligheid, stress, schaamte of verlies van vertrouwen.', 'Minder samenwerking, verzuim, studie- of werkproblemen en schade aan de sfeer.'],
-    actions: ['Spreek gedrag aan als dat veilig voelt; benoem concreet wat je ziet en welk effect het heeft.', 'Zoek steun bij een vertrouwenspersoon, leidinggevende of aangewezen meldpunt en noteer relevante feiten.']
+    area: 'Sociaal & Gedrag', areaKey: 'social',
+    about: 'Gedrag, interacties en sociale dynamieken waarbij personen zich sociaal onveilig, ongewenst behandeld, geïntimideerd of bedreigd kunnen voelen.',
+    includes: 'Intimidatie, pesten, discriminatie, fysieke agressie, mentale agressie, stalking, grensoverschrijdend gedrag, uitsluiting en andere ongewenste omgangsvormen (OOV).',
+    scope: 'De focus ligt op gedrag tussen personen en de sociale impact daarvan. Incidenten waarbij fysiek letsel, ongevallen of onveilige fysieke omstandigheden centraal staan, vallen onder fysieke veiligheid. Relevante Arbo- of PSA-aspecten kunnen aanvullend als label of dimensie worden geregistreerd.',
+    categories: ['Intimidatie', 'Pesten', 'Discriminatie', 'Fysieke agressie', 'Mentale agressie', 'Stalking', 'Ongewenst werk- of leerklimaat', 'Vergelding / Retaliatie', 'Stagediscriminatie']
   },
   {
-    n: 2, title: 'Zorg voor\ngezondheid', a: -57, b: -24,
-    description: 'Gezondheid gaat over lichamelijk en mentaal welzijn, en over omstandigheden die mensen helpen gezond te blijven. Denk aan werkdruk, herstel, ergonomie en een veilige sociale omgeving.',
-    examples: ['Langdurige hoge werkdruk, te weinig pauze of onduidelijke verwachtingen.', 'Een werkplek die lichamelijke klachten veroorzaakt of onvoldoende ruimte biedt voor herstel.'],
-    consequences: ['Vermoeidheid, stress, klachten of uitval.', 'Minder concentratie en kwaliteit, met mogelijk extra druk op het team.'],
-    actions: ['Bespreek werkbelasting en knelpunten vroeg; maak samen prioriteiten en haalbare afspraken.', 'Vraag advies over ergonomie, ondersteuning of passende hulp wanneer klachten aanhouden.']
+    n: 2, title: 'Zorgwekkend\ngedrag', a: -57, b: -24,
+    area: 'Sociaal & Gedrag', areaKey: 'social',
+    about: 'Signalen, gedragingen of situaties die aanleiding geven tot zorgen over welzijn, veiligheid, escalatie of maatschappelijke ontregeling, waarbij vroegsignalering en passende opvolging centraal staan.',
+    includes: 'Psychisch ontregelend gedrag, dreigend gedrag, escalatiegedrag, radicalisering, extremistische signalen, suïcidaliteit, ernstige welzijnssignalen, zorgmijding en andere situaties waarbij sprake is van zorgwekkend gedrag van studenten of andere betrokkenen.',
+    scope: 'De focus ligt op signalering, zorg en potentiële veiligheids- of welzijnsrisico’s. Incidenten waarbij bewust grensoverschrijdend gedrag tussen personen centraal staat, vallen eerder onder sociale veiligheid. Incidenten waarbij normschending, fraude of opzettelijk ongewenst handelen centraal staat, vallen onder integriteit & compliance.',
+    categories: ['Psychisch ontregelend gedrag', 'Dreigend gedrag', 'Radicalisering en extremisme', 'Suïcidaliteit', 'Zorgmijding', 'Ernstige welzijnssignalen', 'Huiselijk geweld']
   },
   {
-    n: 3, title: 'Publieke\nomgeving', a: -24, b: 9,
-    description: 'Besluiten en activiteiten kunnen invloed hebben op mensen buiten de organisatie. Weeg daarom publieke belangen, toegankelijkheid, leefbaarheid en vertrouwen mee.',
-    examples: ['Een activiteit die geluid, verkeersdrukte of hinder voor omwonenden veroorzaakt.', 'Een dienst, locatie of communicatie die voor bepaalde groepen moeilijk toegankelijk is.'],
-    consequences: ['Overlast, uitsluiting of ongelijke toegang tot voorzieningen.', 'Minder vertrouwen in de organisatie en conflicten met betrokkenen.'],
-    actions: ['Breng betrokken groepen en mogelijke effecten vooraf in kaart; vraag waar nodig om hun perspectief.', 'Leg keuzes begrijpelijk uit, beperk hinder en zorg dat informatie en voorzieningen toegankelijk zijn.']
+    n: 3, title: 'Publieks- en\nomgevings-\nveiligheid', a: -24, b: 9,
+    area: 'Fysiek & Omgeving', areaKey: 'physical',
+    about: 'Incidenten waarbij de veiligheid, orde of het veiligheidsgevoel binnen publieke, collectieve of omgevingsgerichte contexten centraal staat.',
+    includes: 'Veiligheidsincidenten tijdens evenementen, protesten en demonstraties, crowd safety, dreiging richting bezoekers of externen, verstoringen met impact op de omgeving, escalaties in publieke ruimtes, ongeoorloofde toegang, onbevoegde aanwezigheid op campuslocaties, overlastsituaties en situaties waarbij de veiligheid van grotere groepen of de directe omgeving in het geding komt.',
+    scope: 'De focus ligt op collectieve veiligheidsdynamiek, publieke ruimtes en veiligheidsimpact op de omgeving. Incidenten waarbij individuele fysieke risico’s of letsel centraal staan, vallen onder fysieke veiligheid. Incidenten waarbij gedrag tussen personen centraal staat, vallen onder sociale veiligheid.',
+    categories: ['Evenementveiligheid', 'Protesten en demonstraties', 'Crowd safety', 'Dreiging richting bezoekers of externen', 'Ongeoorloofde toegang', 'Onbevoegde aanwezigheid op campuslocaties', 'Drugsoverlast']
   },
   {
     n: 4, title: 'Fysieke\nveiligheid', a: 9, b: 42,
-    description: 'Fysieke veiligheid gaat over het voorkomen van letsel en schade in gebouwen, werkplaatsen, laboratoria, bij evenementen en onderweg.',
-    examples: ['Onveilige apparatuur, struikelgevaar, verkeerd opgeslagen stoffen of ontbrekende instructies.', 'Een nooduitgang blokkeren of een incident, defect of bijna-ongeval niet melden.'],
-    consequences: ['Verwondingen, blootstelling aan gevaar of schade aan materiaal en gebouwen.', 'Werkonderbreking en risico op herhaling wanneer de oorzaak onbekend blijft.'],
-    actions: ['Volg veiligheidsinstructies en gebruik geschikte beschermingsmiddelen; improviseer niet met apparatuur.', 'Meld gevaarlijke situaties en bijna-ongevallen direct zodat maatregelen kunnen worden genomen.']
+    area: 'Fysiek & Omgeving', areaKey: 'physical',
+    about: 'Situaties waarbij personen risico lopen op fysieke schade, letsel of gezondheidsklachten door onveilige omstandigheden, incidenten of fysieke risico’s.',
+    includes: 'Arbeidsongevallen, letsel, brand- en calamiteitenincidenten, gebouw- en facilitaire veiligheidsissues, ergonomische belasting, machineveiligheid, laboratoriumincidenten, gevaarlijke situaties in praktijk- of leeromgevingen en incidenten met gevaarlijke stoffen.',
+    scope: 'De focus ligt op fysieke risico’s, onveilige omstandigheden en fysieke gevolgen voor personen. Incidenten waarbij gedrag of interactie tussen personen centraal staat, vallen onder sociale veiligheid.',
+    categories: ['Arbeidsongevallen', 'Onveilige situaties', 'Brand- en calamiteitenincidenten', 'Gebouw- en facilitaire veiligheid', 'Ergonomische belasting', 'Machineveiligheid', 'Laboratoriumincidenten', 'Gevaarlijke stoffen']
   },
   {
     n: 5, title: 'Milieu', a: 42, b: 75,
-    description: 'Milieu betreft de effecten van dagelijkse keuzes en activiteiten op energie, grondstoffen, afval, water, lucht en natuur.',
-    examples: ['Onnodig energie- of materiaalverbruik en afval dat niet goed wordt gescheiden.', 'Gemorste of verkeerd opgeslagen stoffen die bodem of water kunnen vervuilen.'],
-    consequences: ['Verspilling van schaarse grondstoffen en extra uitstoot of vervuiling.', 'Schade aan natuur, herstelkosten en verlies van vertrouwen bij onverantwoord handelen.'],
-    actions: ['Voorkom afval waar mogelijk, gebruik middelen bewust en volg de regels voor scheiding en opslag.', 'Meld lekkages of milieuschade onmiddellijk en volg de geldende nood- en opruimprocedures.']
+    area: 'Fysiek & Omgeving', areaKey: 'physical',
+    about: 'Incidenten waarbij schade of risico ontstaat voor milieu, leefomgeving of ecologische veiligheid.',
+    includes: 'Lekkages en lozingen, gevaarlijke afvalstromen, bodem- of waterverontreiniging, emissies, incidenten met gevaarlijke stoffen, milieuovertredingen, energieverstoringen met milieu-impact en andere risico’s met betrekking tot bescherming van natuur en leefomgeving.',
+    scope: 'De focus ligt op milieuschade, ecologische impact en milieubeveiliging. Incidenten waarbij fysieke risico’s of letsel van personen centraal staan, vallen onder fysieke veiligheid. Incidenten waarbij de nadruk ligt op collectieve veiligheidsimpact of openbare orde, vallen onder publieks- en omgevingsveiligheid.',
+    categories: ['Lekkages en lozingen', 'Gevaarlijke afvalstromen', 'Bodemverontreiniging', 'Waterverontreiniging', 'Emissies', 'Incidenten met gevaarlijke stoffen', 'Milieuovertredingen']
   },
   {
     n: 6, title: 'Informatie-\nbeveiliging', a: 75, b: 108,
-    description: 'Informatiebeveiliging beschermt informatie en systemen tegen verlies, misbruik, ongewenste inzage of verstoring.',
-    examples: ['Een wachtwoord delen, een verdachte link openen of een apparaat onbeheerd achterlaten.', 'Bestanden opslaan op een onbevoegde plek of toegang geven aan iemand die die niet nodig heeft.'],
-    consequences: ['Diefstal of wijziging van gegevens en verstoring van belangrijke systemen.', 'Financiële schade, onderbreking van werk en verlies van vertrouwen.'],
-    actions: ['Gebruik sterke, unieke wachtwoorden en multifactorauthenticatie; deel accounts nooit.', 'Controleer afzenders en links, houd apparaten actueel en meld verdachte berichten of incidenten snel.']
+    area: 'Digitaal & Informatie', areaKey: 'digital',
+    about: 'Incidenten waarbij de beschikbaarheid, integriteit of vertrouwelijkheid van systemen, netwerken of informatie in gevaar komt.',
+    includes: 'Phishing, malware, ransomware, hacking, ongeautoriseerde toegang tot systemen, misbruik van accounts, beveiligingslekken, systeeminbraken, verlies van informatie, verstoringen van IT-systemen en andere cybersecurity- of beveiligingsincidenten.',
+    scope: 'De focus ligt op de technische en organisatorische beveiliging van systemen en informatie. Incidenten waarbij persoonsgegevens en privacywetgeving centraal staan, vallen onder privacy & gegevensbescherming.',
+    categories: ['Phishing', 'Malware', 'Ransomware', 'Hacking', 'Ongeautoriseerde toegang tot systemen', 'Misbruik van accounts', 'Beveiligingslekken', 'Systeeminbraken', 'Verlies van informatie', 'Verstoringen van IT-systemen', 'Schaduw-IT']
   },
   {
     n: 7, title: 'Privacy &\ngegevens-\nbescherming', a: 108, b: 141,
-    description: 'Privacy vraagt om zorgvuldig omgaan met persoonsgegevens: verzamel en gebruik alleen wat nodig is, voor een duidelijk doel en met passende beveiliging.',
-    examples: ['Persoonsgegevens versturen naar de verkeerde ontvanger of delen zonder geldige reden.', 'Gegevens langer bewaren dan nodig of dossiers toegankelijk maken voor onbevoegden.'],
-    consequences: ['Inbreuk op iemands privacy, ongemak, identiteitsmisbruik of andere persoonlijke schade.', 'Meldingen, onderzoek, herstelwerk en afnemend vertrouwen.'],
-    actions: ['Controleer ontvangers en toegangsrechten en deel alleen de minimale gegevens die nodig zijn.', 'Volg bewaartermijnen en interne privacyafspraken; meld een mogelijk datalek direct via het juiste kanaal.']
+    area: 'Digitaal & Informatie', areaKey: 'digital',
+    about: 'Incidenten waarbij persoonsgegevens onrechtmatig worden verwerkt, gedeeld, ingezien, verloren of onvoldoende beschermd.',
+    includes: 'Datalekken, ongeoorloofde inzage in persoonsgegevens, verlies van persoonsgegevens, onrechtmatige verwerking van persoonsgegevens, schending van privacywetgeving, onjuiste gegevensdeling en andere incidenten met betrekking tot persoonsgegevens en privacyrechten.',
+    scope: 'De focus ligt op persoonsgegevens, privacyrechten en naleving van privacywetgeving. Incidenten waarbij de nadruk ligt op technische beveiliging of cyberbedreiging zonder duidelijke privacycomponent, vallen onder informatiebeveiliging.',
+    categories: ['Datalekken', 'Ongeoorloofde inzage in persoonsgegevens', 'Verlies van persoonsgegevens', 'Onrechtmatige verwerking van persoonsgegevens', 'Schending van privacywetgeving', 'Onjuiste gegevensdeling']
   },
   {
     n: 8, title: 'Kennis-\nveiligheid', a: 141, b: 174,
-    description: 'Kennisveiligheid gaat over het beschermen van gevoelige kennis en het zorgvuldig afwegen van samenwerking, publicatie en toegang.',
-    examples: ['Gevoelige onderzoeksinformatie of expertise delen zonder eerst afspraken en risico’s te controleren.', 'Een samenwerkingspartner brede toegang geven tot data, apparatuur of vertrouwelijke resultaten.'],
-    consequences: ['Verlies van controle over kennis of ongewenste toepassing van onderzoeksresultaten.', 'Schade aan samenwerkingen, veiligheid, reputatie of de mogelijkheid om onderzoek voort te zetten.'],
-    actions: ['Bespreek vooraf welke kennis gevoelig is en wie toegang nodig heeft; deel niet meer dan noodzakelijk.', 'Volg afspraken over partners, gegevens en publicaties en vraag deskundig advies bij twijfel.']
+    area: 'Onderzoek & Kennis', areaKey: 'research',
+    about: 'Incidenten waarbij gevoelige kennis, technologie, onderzoek of strategische samenwerking risico loopt op ongewenste overdracht, misbruik of beïnvloeding.',
+    includes: 'Ongewenste kennisoverdracht, risico’s in internationale samenwerking, exportcontrolvraagstukken, dual use-risico’s, ongewenste toegang tot sensitieve kennis, buitenlandse beïnvloeding, ongewenste beïnvloeding binnen onderzoeks- of samenwerkingscontexten en andere risico’s met betrekking tot bescherming van strategische kennis en technologie.',
+    scope: 'De focus ligt op bescherming van gevoelige kennis, strategische samenwerking en geopolitieke risico’s. Incidenten waarbij technische beveiliging van systemen of informatie centraal staat, vallen onder informatiebeveiliging. Incidenten waarbij wetenschappelijke normen of onderzoeksintegriteit centraal staan, vallen onder wetenschappelijke integriteit.',
+    categories: ['Ongewenste kennisoverdracht', 'Risico’s in internationale samenwerking', 'Exportcontrolvraagstukken', 'Dual use-risico’s', 'Ongewenste toegang tot sensitieve kennis', 'Buitenlandse beïnvloeding', 'Ongewenste beïnvloeding binnen onderzoeks- of samenwerkingscontexten']
   },
   {
     n: 9, title: 'Wetenschappelijke\nintegriteit', a: 174, b: 207,
-    description: 'Betrouwbaar onderzoek vraagt om eerlijkheid, zorgvuldigheid, transparantie, onafhankelijkheid en verantwoordelijkheid in elke onderzoeksfase.',
-    examples: ['Resultaten verzinnen, gegevens selectief aanpassen of relevante uitkomsten verzwijgen.', 'Plagiaat, onduidelijk auteurschap of belangen die niet worden gemeld.'],
-    consequences: ['Onbetrouwbare conclusies die vervolgonderzoek of beslissingen op het verkeerde spoor zetten.', 'Schade aan deelnemers, collega’s, de onderzoeker en het vertrouwen in wetenschap.'],
-    actions: ['Leg methoden, gegevens en keuzes zorgvuldig vast en rapporteer resultaten eerlijk, ook als ze tegenvallen.', 'Bespreek auteurschap en belangen vooraf; corrigeer fouten en zoek advies bij integriteitsvragen.']
+    area: 'Onderzoek & Kennis', areaKey: 'research',
+    about: 'Verantwoord handelen binnen onderwijs, onderzoek en wetenschappelijke activiteiten.',
+    includes: 'Plagiaat, datamanipulatie, fabricatie of falsificatie van onderzoeksresultaten, ongeoorloofd auteurschap, onzorgvuldig onderzoek, schending van onderzoeksnormen, misleiding binnen onderzoek en andere schendingen van wetenschappelijke integriteit.',
+    scope: 'De focus ligt op normen, academische betrouwbaarheid en integriteit binnen onderzoek en onderwijs. Incidenten waarbij bescherming van gevoelige kennis, internationale samenwerking of geopolitieke risico’s centraal staan, vallen onder kennisveiligheid. Incidenten waarbij algemene normschending of ongewenst gedrag centraal staat buiten de onderzoekscontext, vallen onder integriteit & compliance.',
+    categories: ['Datamanipulatie', 'Fabricatie van onderzoeksresultaten', 'Falsificatie van onderzoeksresultaten', 'Ongeoorloofd auteurschap', 'Onzorgvuldig onderzoek', 'Schending van onderzoeksnormen', 'Misleiding binnen onderzoek']
   },
   {
     n: 10, title: 'Financiële\nintegriteit', a: 207, b: 240,
-    description: 'Financiële integriteit betekent dat geld, middelen en bevoegdheden eerlijk, controleerbaar en volgens de afgesproken regels worden beheerd.',
-    examples: ['Onjuiste declaraties, onduidelijke betalingen of middelen voor privédoeleinden gebruiken.', 'Een leverancier bevoordelen door een persoonlijk belang niet te melden.'],
-    consequences: ['Financieel verlies, oneerlijke besluitvorming en extra controle- of herstelwerk.', 'Mogelijke disciplinaire of juridische gevolgen en reputatieschade.'],
-    actions: ['Bewaar bewijsstukken, volg goedkeuringsstappen en laat waar nodig een tweede persoon controleren.', 'Meld belangenverstrengeling vooraf en vraag advies als een betaling of afspraak niet helder is.']
+    area: 'Naleving & Integriteit', areaKey: 'compliance',
+    about: 'Incidenten waarbij financiële middelen, financiële rechtmatigheid en publieke verantwoording centraal staan.',
+    includes: 'Fraude, misbruik van publieke middelen, onrechtmatige declaraties, corruptie, belangenverstrengeling met financiële component, aanbestedingsonregelmatigheden, subsidiemisbruik en andere financiële onregelmatigheden.',
+    scope: 'De focus ligt op financiële middelen, financiële rechtmatigheid en publieke verantwoording. Incidenten waarbij algemene normschending of ongewenst gedrag centraal staat zonder duidelijke financiële component, vallen onder integriteit & compliance.',
+    categories: ['Fraude', 'Misbruik van publieke middelen', 'Onrechtmatige declaraties', 'Corruptie', 'Belangenverstrengeling met financiële component', 'Aanbestedingsonregelmatigheden', 'Subsidiemisbruik']
   },
   {
     n: 11, title: 'Integriteit &\nCompliance', a: 240, b: 270,
-    description: 'Integriteit en compliance gaan over zorgvuldig en eerlijk handelen, afspraken naleven en open omgaan met dilemma’s en belangen.',
-    examples: ['Geschenken aannemen die een besluit kunnen beïnvloeden of een persoonlijk belang verzwijgen.', 'Regels omzeilen, vertrouwelijke informatie verkeerd gebruiken of een misstand niet durven melden.'],
-    consequences: ['Oneerlijke besluiten, belangenconflicten of benadeling van collega’s en partners.', 'Onderzoek, sancties, reputatieschade en minder vertrouwen in de organisatie.'],
-    actions: ['Maak afwegingen transparant, leg besluiten vast en meld persoonlijke of financiële belangen tijdig.', 'Vraag advies bij twijfel en gebruik de afgesproken meldroute wanneer je een mogelijke misstand ziet.']
+    area: 'Naleving & Integriteit', areaKey: 'compliance',
+    about: 'Normschendingen, ongewenst handelen of gedrag in strijd met interne regels, gedragscodes, wet- en regelgeving of professionele standaarden, waarbij de primaire impact ligt op de integriteit, cultuur of naleving binnen de organisatie. Incidenten waarbij sociale interactie, ongewenste omgangsvormen of grensoverschrijdend gedrag tussen personen centraal staan, vallen primair onder sociale veiligheid.',
+    includes: 'Belangenverstrengeling zonder directe financiële component, misbruik van positie, schending van gedragscodes, ongewenste beïnvloeding, het bewust lekken of ongeoorloofd delen van vertrouwelijke interne informatie, niet naleven van interne procedures, compliance-afwijkingen en andere normschendingen.',
+    scope: 'De focus ligt op normatief en professioneel handelen. Incidenten waarbij financiële middelen, financiële rechtmatigheid en publieke verantwoording centraal staan, vallen eerder onder financiële integriteit. Incidenten waarbij sociale interactie, ongewenste omgangsvormen of grensoverschrijdend gedrag tussen personen centraal staan, vallen eerder onder sociale veiligheid. Vandalisme valt onder publieks- en omgevingsveiligheid wanneer de nadruk ligt op opzettelijke normschending of vernieling; wanneer de impact primair ligt op publieke veiligheid, de openbare ruimte of de externe omgeving, valt het incident eerder onder publieks- en omgevingsveiligheid. Incidenten waarbij technische beveiliging van systemen, netwerken of informatie centraal staat, vallen onder informatiebeveiliging.',
+    categories: ['Belangenverstrengeling', 'Misbruik van positie', 'Ongewenste beïnvloeding', 'Diefstal', 'Vandalisme', 'Bewust lekken van vertrouwelijke interne informatie', 'Niet naleven van interne procedures', 'Compliance-afwijkingen']
   }
 ];
 
@@ -322,7 +333,7 @@ function annularSector(a, b, innerRadius, outerRadius) {
 }
 
 function getTopicTitle(topic) {
-  return topic.title.replace(/\n/g, ' ').replace(/-\s/g, '').replace(/\s+/g, ' ');
+  return topic.title.replace(/\n/g, ' ').replace(/-(?!\s*en\b)\s/g, '').replace(/\s+/g, ' ');
 }
 
 function selectTopic(index) {
@@ -334,20 +345,18 @@ function selectTopic(index) {
   const topic = topics[index];
   const focus = document.getElementById('topic-focus');
   document.getElementById('topic-number').textContent = `THEMA ${String(topic.n).padStart(2, '0')}`;
+  const topicArea = document.getElementById('topic-area');
+  topicArea.textContent = topic.area;
+  topicArea.dataset.area = topic.areaKey;
   document.getElementById('topic-title').textContent = getTopicTitle(topic);
-  document.getElementById('topic-description').textContent = topic.description;
-  [
-    ['topic-examples', topic.examples],
-    ['topic-consequences', topic.consequences],
-    ['topic-actions', topic.actions]
-  ].forEach(([id, items]) => {
-    const list = document.getElementById(id);
-    list.replaceChildren(...items.map(item => {
-      const entry = document.createElement('li');
-      entry.textContent = item;
-      return entry;
-    }));
-  });
+  document.getElementById('topic-about').textContent = topic.about;
+  document.getElementById('topic-includes').textContent = topic.includes;
+  document.getElementById('topic-scope').textContent = topic.scope;
+  document.getElementById('topic-categories').replaceChildren(...topic.categories.map(category => {
+    const entry = document.createElement('li');
+    entry.textContent = category;
+    return entry;
+  }));
   focus.classList.add('is-open');
   focus.setAttribute('aria-hidden', 'false');
 }

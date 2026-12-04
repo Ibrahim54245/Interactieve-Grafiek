@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=gray-role-bands-v8" />
+  <link rel="stylesheet" href="styles.css?v=topic-details-v9" />
 </head>
 <body>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
@@ -126,20 +126,21 @@
     <section id="topic-focus" class="topic-focus" aria-live="polite" aria-hidden="true">
       <button id="close-topic" class="topic-close" type="button" aria-label="Onderwerp sluiten">×</button>
       <span id="topic-number" class="topic-number">01</span>
+      <span id="topic-area" class="topic-area"></span>
       <h2 id="topic-title">Onderwerp</h2>
-      <p id="topic-description">Selecteer een thema om meer informatie te bekijken.</p>
       <div class="topic-details">
         <section>
-          <h3>Wat valt hieronder?</h3>
-          <ul id="topic-examples"></ul>
+          <h3>Beschrijving</h3>
+          <p><strong>Gaat over:</strong> <span id="topic-about"></span></p>
+          <p><strong>Omvat zaken als:</strong> <span id="topic-includes"></span></p>
         </section>
         <section>
-          <h3>Mogelijke gevolgen</h3>
-          <ul id="topic-consequences"></ul>
+          <h3>Afbakening</h3>
+          <p id="topic-scope"></p>
         </section>
         <section>
-          <h3>Wat kun je doen?</h3>
-          <ul id="topic-actions"></ul>
+          <h3>Veiligheidscategorieën</h3>
+          <ul id="topic-categories"></ul>
         </section>
       </div>
     </section>
@@ -169,6 +170,6 @@
     <ol id="topic-stats" class="topic-stats"></ol>
   </aside>
 
-  <script src="app.js?v=gray-role-bands-pdf-v10"></script>
+  <script src="app.js?v=topic-details-v11"></script>
 </body>
 </html>
