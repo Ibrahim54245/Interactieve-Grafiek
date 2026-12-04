@@ -708,6 +708,7 @@ processForm.addEventListener('submit', event => {
   }
   processStatus.textContent = 'Proces opgeslagen.';
   processStatus.dataset.state = 'success';
+  if (!overviewPanel.hidden) renderOverview();
 });
 
 if (activeUser) {
