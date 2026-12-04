@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=white-wheel-labels-v1" />
+  <link rel="stylesheet" href="styles.css?v=gray-dividers-v2" />
 </head>
 <body>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
@@ -59,25 +59,6 @@
     </div>
     <div id="consequence-tooltip" class="consequence-tooltip" role="tooltip" aria-hidden="true"></div>
 
-    <!-- Legenda voor de drie rolringen in elk onderwerpveld. -->
-    <aside class="role-panel" aria-labelledby="role-panel-title">
-      <h2 id="role-panel-title" class="panel-heading">Rol per veld</h2>
-      <div class="roles" role="list" aria-label="Legenda rollen">
-        <div class="role-card" data-role="geen" role="listitem">
-          <span class="board"><span class="role-line role-line-none" aria-hidden="true"></span></span>
-          <span class="role-text">Speelt geen rol</span>
-        </div>
-        <div class="role-card" data-role="beperkt" role="listitem">
-          <span class="board"><span class="role-line role-line-limited" aria-hidden="true"></span></span>
-          <span class="role-text">Speelt beperkte rol</span>
-        </div>
-        <div class="role-card" data-role="belangrijk" role="listitem">
-          <span class="board"><span class="role-line role-line-important" aria-hidden="true"></span></span>
-          <span class="role-text">Speelt belangrijke rol</span>
-        </div>
-      </div>
-    </aside>
-
     <!-- Interactieve grafiek in de vorm van een cirkel met verschillende thema's. -->
     <div class="wheel-area">
       <svg id="graph" viewBox="0 0 820 820" role="img" aria-label="Interactieve cirkel met elf thema's">
@@ -89,11 +70,11 @@
           <g id="markers"></g>
           <g id="topic-labels"></g>
 
-          <text x="410" y="66" class="number ring-title" text-anchor="middle">Sociaal &amp; Gedrag</text>
-          <text x="66" y="410" class="number ring-title" transform="rotate(-90 66 410)" text-anchor="middle">Naleving &amp; Integriteit</text>
-          <text x="167" y="653" class="number ring-title" transform="rotate(45 167 653)" text-anchor="middle">Onderzoek &amp; Kennis</text>
-          <text x="410" y="754" class="number ring-title" text-anchor="middle">Digitaal &amp; Informatie</text>
-          <text x="653" y="653" class="number ring-title" transform="rotate(-45 653 653)" text-anchor="middle">Fysiek &amp; Omgeving</text>
+          <text x="672" y="187" class="number ring-title" transform="rotate(49.5 672 187)" text-anchor="middle">Sociaal &amp; Gedrag</text>
+          <text x="230" y="117" class="number ring-title" transform="rotate(-31.5 230 117)" text-anchor="middle">Naleving &amp; Integriteit</text>
+          <text x="68" y="446" class="number ring-title" transform="rotate(-96 68 446)" text-anchor="middle">Onderzoek &amp; Kennis</text>
+          <text x="304" y="737" class="number ring-title" transform="rotate(18 304 737)" text-anchor="middle">Digitaal &amp; Informatie</text>
+          <text x="666" y="640" class="number ring-title" transform="rotate(-48 666 640)" text-anchor="middle">Fysiek &amp; Omgeving</text>
 
           <circle cx="410" cy="410" r="112" class="center-ring"/>
           <circle cx="410" cy="410" r="96" class="center-ring-inner"/>
@@ -170,6 +151,6 @@
     <ol id="topic-stats" class="topic-stats"></ol>
   </aside>
 
-  <script src="app.js?v=consequence-dots-v4"></script>
+  <script src="app.js?v=remove-role-bands-v5"></script>
 </body>
 </html>

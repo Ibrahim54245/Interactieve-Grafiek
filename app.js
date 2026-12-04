@@ -99,7 +99,6 @@ function createDefaultStats() {
     sessions: 0,
     topicOpens: 0,
     topicViews: Array(topics.length).fill(0),
-    topicRoles: Array(topics.length).fill(null),
     topicConsequences: Array.from({ length: topics.length }, () => ({ red: 0, orange: 0, green: 0 })),
     markersPlaced: 0,
     resets: 0,
@@ -109,20 +108,18 @@ function createDefaultStats() {
 
 function normalizeStats(savedStats = {}) {
   const defaults = createDefaultStats();
+  const savedStatsWithoutRoles = { ...savedStats };
+  delete savedStatsWithoutRoles.topicRoles;
   const numberOrZero = value => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : 0;
   return {
     ...defaults,
-    ...savedStats,
+    ...savedStatsWithoutRoles,
     playTimeMs: numberOrZero(savedStats.playTimeMs),
     sessions: numberOrZero(savedStats.sessions),
     topicOpens: numberOrZero(savedStats.topicOpens),
     markersPlaced: numberOrZero(savedStats.markersPlaced),
     resets: numberOrZero(savedStats.resets),
     topicViews: defaults.topicViews.map((_, index) => numberOrZero(savedStats.topicViews?.[index])),
-    topicRoles: defaults.topicRoles.map((_, index) =>
-      ['belangrijk', 'beperkt', 'geen'].includes(savedStats.topicRoles?.[index])
-        ? savedStats.topicRoles[index]
-        : null),
     topicConsequences: defaults.topicConsequences.map((_, index) => ({
       red: numberOrZero(savedStats.topicConsequences?.[index]?.red),
       orange: numberOrZero(savedStats.topicConsequences?.[index]?.orange),
@@ -289,58 +286,16 @@ if (activeUser) {
   if (authStorageError) authMessage.textContent = authStorageError;
 }
 
-const roleDefinitions = {
-  belangrijk: { label: 'Speelt belangrijke rol', color: 'red' },
-  beperkt: { label: 'Speelt beperkte rol', color: 'orange' },
-  geen: { label: 'Speelt geen rol', color: 'green' }
-};
-const consequenceRoles = { red: 'belangrijk', orange: 'beperkt', green: 'geen' };
 const legacyDefaultMarkerData = [
   [2, -40, 'green'], [2, -16, 'red'], [3, -8, 'green'], [4, 25, 'green'],
   [5, 57, 'red'], [6, 62, 'orange'], [7, 82, 'green'], [7, 116, 'red'],
   [8, 153, 'green'], [9, 181, 'green'], [10, 210, 'orange'],
   [10, 226, 'green'], [11, 248, 'red'], [11, 258, 'orange'], [11, 268, 'green']
 ];
-const topicRoles = activeUser?.stats.topicRoles || Array(topics.length).fill(null);
 const topicConsequences = activeUser?.stats.topicConsequences ||
   Array.from({ length: topics.length }, () => ({ red: 0, orange: 0, green: 0 }));
 const markerElements = [];
-const highlightedBands = new WeakMap();
 let markersCleared = false;
-
-function annularSector(a, b, innerRadius, outerRadius) {
-  const [outerX1, outerY1] = point(outerRadius, a);
-  const [outerX2, outerY2] = point(outerRadius, b);
-  const [innerX1, innerY1] = point(innerRadius, a);
-  const [innerX2, innerY2] = point(innerRadius, b);
-  return `M${outerX1} ${outerY1} A${outerRadius} ${outerRadius} 0 0 1 ${outerX2} ${outerY2} L${innerX2} ${innerY2} A${innerRadius} ${innerRadius} 0 0 0 ${innerX1} ${innerY1} Z`;
-}
-
-function updateTopicRoleBands(topicIndex) {
-  document.querySelectorAll(`.role-band[data-topic="${topicIndex}"]`).forEach(band => {
-    const role = roleDefinitions[band.dataset.role];
-    band.classList.toggle('selected', topicRoles[topicIndex] === band.dataset.role);
-    band.setAttribute('aria-pressed', String(topicRoles[topicIndex] === band.dataset.role));
-    band.setAttribute('aria-label', `${getTopicTitle(topics[topicIndex])}: ${role.label}`);
-  });
-}
-
-function setTopicRole(topicIndex, role) {
-  topicRoles[topicIndex] = role;
-  if (activeUser) {
-    activeUser.stats.topicRoles = topicRoles;
-    saveDemoUsers();
-  }
-  updateTopicRoleBands(topicIndex);
-  resetButton.classList.toggle('visible', hasChoices());
-}
-
-function getTopicRoleDetail(topicIndex) {
-  const role = topicRoles[topicIndex];
-  return role
-    ? `Rol voor dit veld: ${roleDefinitions[role].label.toLowerCase()}.`
-    : 'Rol voor dit veld: nog niet ingesteld.';
-}
 
 function point(r, angle) {
   const radians = angle * Math.PI / 180;
@@ -353,17 +308,6 @@ function arc(a, b, r) {
   return `M${cx} ${cy} L${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2} Z`;
 }
 
-function spoke(angle) {
-  const [x, y] = point(outer, angle);
-  const line = document.createElementNS(ns, 'line');
-  line.setAttribute('x1', cx);
-  line.setAttribute('y1', cy);
-  line.setAttribute('x2', x);
-  line.setAttribute('y2', y);
-  line.setAttribute('class', 'spoke');
-  document.getElementById('sectors').appendChild(line);
-}
-
 function getTopicTitle(topic) {
   return topic.title.replace(/\n/g, ' ').replace(/-\s/g, '').replace(/\s+/g, ' ');
 }
@@ -373,7 +317,6 @@ function selectTopic(index) {
   recordTopicView(index);
   document.querySelectorAll('.sector').forEach((sector, i) => {
     sector.classList.toggle('active', i === index);
-    sector.style.opacity = i === index ? '1' : '.38';
   });
   const topic = topics[index];
   const focus = document.getElementById('topic-focus');
@@ -411,7 +354,7 @@ function getTopicConsequenceDetail(topicIndex) {
   const consequenceDetail = details.length
     ? `Gevolgstippen in dit veld: ${details}.`
     : 'Nog geen gevolgstippen in dit veld. Sleep een gekleurde stip naar het veld.';
-  return `${consequenceDetail} ${getTopicRoleDetail(topicIndex)}`;
+  return consequenceDetail;
 }
 
 topics.forEach((topic, index) => {
@@ -444,57 +387,6 @@ topics.forEach((topic, index) => {
     if (event.key === 'Enter' || event.key === ' ') selectTopic(index);
   });
   document.getElementById('sectors').appendChild(sector);
-
-  const roleBands = [
-    { role: 'geen', innerRadius: 112, outerRadius: 182 },
-    { role: 'beperkt', innerRadius: 182, outerRadius: 252 },
-    { role: 'belangrijk', innerRadius: 252, outerRadius: 322 }
-  ];
-  roleBands.forEach(({ role, innerRadius, outerRadius }) => {
-    const definition = roleDefinitions[role];
-    const band = document.createElementNS(ns, 'path');
-    band.setAttribute('d', annularSector(topic.a, topic.b, innerRadius, outerRadius));
-    band.setAttribute('class', `role-band role-${role}`);
-    band.dataset.topic = index;
-    band.dataset.role = role;
-    band.setAttribute('role', 'button');
-    band.setAttribute('tabindex', '0');
-    band.setAttribute('aria-pressed', 'false');
-    band.setAttribute('aria-describedby', 'consequence-tooltip');
-
-    const showRoleTooltip = event => {
-      const state = topicRoles[index] === role ? 'Deze rol is ingesteld.' : 'Klik om deze rol voor dit veld in te stellen.';
-      showTooltip(event, getTopicTitle(topic), `${definition.label}. ${state}`);
-    };
-
-    band.addEventListener('pointerenter', showRoleTooltip);
-    band.addEventListener('pointermove', event => {
-      if (consequenceTooltip.classList.contains('is-visible')) showRoleTooltip(event);
-    });
-    band.addEventListener('pointerleave', hideTooltip);
-    band.addEventListener('focus', () => {
-      const rect = band.getBoundingClientRect();
-      showRoleTooltip({
-        clientX: rect.left + rect.width / 2,
-        clientY: rect.top + rect.height / 2
-      });
-    });
-    band.addEventListener('blur', hideTooltip);
-
-    function chooseRole(event) {
-      event.preventDefault();
-      setTopicRole(index, role);
-      showTooltip(event, getTopicTitle(topic), `${definition.label} ingesteld voor dit veld.`);
-    }
-
-    band.addEventListener('click', chooseRole);
-    band.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') chooseRole(event);
-    });
-    document.getElementById('sectors').appendChild(band);
-  });
-  updateTopicRoleBands(index);
-  spoke(topic.a);
 
   const [labelX, labelY] = point(238, mid);
   const label = document.createElementNS(ns, 'text');
@@ -585,7 +477,7 @@ function recordTopicView(topicIndex) {
 }
 
 function recordMarkerPlacement(color, topicIndex = null) {
-  if (!Object.hasOwn(consequenceRoles, color)) return;
+  if (!Object.hasOwn(consequenceNames, color)) return;
   if (topicIndex !== null && topicConsequences[topicIndex]) {
     topicConsequences[topicIndex][color]++;
   }
@@ -610,7 +502,7 @@ function getConsequencesForTopic(topicIndex) {
 }
 
 function hasChoices() {
-  return markerElements.length > 0 || topicRoles.some(Boolean) ||
+  return markerElements.length > 0 ||
     topicConsequences.some(counts => Object.values(counts).some(count => count > 0));
 }
 
@@ -765,37 +657,7 @@ function getMarkerDetail(color, position) {
   };
 }
 
-function updateMarkerRoleHighlight(marker) {
-  const previousBand = highlightedBands.get(marker);
-  if (previousBand) previousBand.classList.remove('dot-hover');
-
-  const position = {
-    x: Number(marker.getAttribute('cx')),
-    y: Number(marker.getAttribute('cy'))
-  };
-  const target = getDropTarget(position);
-  if (target.topicIndex === null) {
-    highlightedBands.delete(marker);
-    return;
-  }
-
-  const role = consequenceRoles[marker.dataset.color];
-  const band = document.querySelector(`.role-band[data-topic="${target.topicIndex}"][data-role="${role}"]`);
-  if (!band) {
-    highlightedBands.delete(marker);
-    return;
-  }
-  band.classList.add('dot-hover');
-  highlightedBands.set(marker, band);
-}
-
-function clearMarkerRoleHighlight(marker) {
-  highlightedBands.get(marker)?.classList.remove('dot-hover');
-  highlightedBands.delete(marker);
-}
-
 function showMarkerTooltip(event, marker) {
-  updateMarkerRoleHighlight(marker);
   const detail = getMarkerDetail(marker.dataset.color, {
     x: Number(marker.getAttribute('cx')),
     y: Number(marker.getAttribute('cy'))
@@ -843,10 +705,7 @@ function createPlacedMarker(color, position, shouldSave = true) {
   marker.addEventListener('pointerup', finishDrag);
   marker.addEventListener('pointercancel', finishDrag);
   marker.addEventListener('pointerenter', event => showMarkerTooltip(event, marker));
-  marker.addEventListener('pointerleave', () => {
-    clearMarkerRoleHighlight(marker);
-    hideTooltip();
-  });
+  marker.addEventListener('pointerleave', hideTooltip);
   marker.addEventListener('focus', () => {
     const rect = marker.getBoundingClientRect();
     showMarkerTooltip({
@@ -854,10 +713,7 @@ function createPlacedMarker(color, position, shouldSave = true) {
       clientY: rect.top + rect.height / 2
     }, marker);
   });
-  marker.addEventListener('blur', () => {
-    clearMarkerRoleHighlight(marker);
-    hideTooltip();
-  });
+  marker.addEventListener('blur', hideTooltip);
   marker.addEventListener('click', event => {
     event.stopPropagation();
     const target = getDropTarget({
@@ -957,7 +813,6 @@ loadSavedMarkerPositions();
 resetButton.classList.toggle('visible', hasChoices());
 resetButton.addEventListener('click', () => {
   if (activeUser && hasChoices()) activeUser.stats.resets++;
-  topicRoles.fill(null);
   topicConsequences.forEach(counts => {
     counts.red = 0;
     counts.orange = 0;
@@ -967,12 +822,10 @@ resetButton.addEventListener('click', () => {
   markersCleared = true;
   saveMarkerPositions();
   if (activeUser) {
-    activeUser.stats.topicRoles = topicRoles;
     activeUser.stats.topicConsequences = topicConsequences;
     saveDemoUsers();
     renderStats();
   }
-  topics.forEach((_, index) => updateTopicRoleBands(index));
   resetButton.classList.remove('visible');
 });
 window.addEventListener('beforeunload', saveMarkerPositions);
@@ -1020,5 +873,5 @@ const topicFocus = document.getElementById('topic-focus');
 document.getElementById('close-topic').addEventListener('click', () => {
   topicFocus.classList.remove('is-open');
   topicFocus.setAttribute('aria-hidden', 'true');
-  document.querySelectorAll('.sector').forEach(sector => sector.style.opacity = '1');
+  document.querySelectorAll('.sector.active').forEach(sector => sector.classList.remove('active'));
 });
