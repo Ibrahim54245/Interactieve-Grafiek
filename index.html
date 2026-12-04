@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=direct-pdf-v5" />
+  <link rel="stylesheet" href="styles.css?v=gray-role-bands-v6" />
 </head>
 <body>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
@@ -57,6 +57,24 @@
       <button id="logout-button" class="account-button account-logout" type="button">Uitloggen</button>
     </div>
     <div id="consequence-tooltip" class="consequence-tooltip" role="tooltip" aria-hidden="true"></div>
+
+    <aside class="role-panel" aria-labelledby="role-panel-title">
+      <h2 id="role-panel-title" class="panel-heading">Rol per veld</h2>
+      <div class="roles" role="list" aria-label="Legenda rollen">
+        <div class="role-card" data-role="geen" role="listitem">
+          <span class="board"><span class="role-line role-line-none" aria-hidden="true"></span></span>
+          <span class="role-text">Speelt geen rol</span>
+        </div>
+        <div class="role-card" data-role="beperkt" role="listitem">
+          <span class="board"><span class="role-line role-line-limited" aria-hidden="true"></span></span>
+          <span class="role-text">Speelt beperkte rol</span>
+        </div>
+        <div class="role-card" data-role="belangrijk" role="listitem">
+          <span class="board"><span class="role-line role-line-important" aria-hidden="true"></span></span>
+          <span class="role-text">Speelt belangrijke rol</span>
+        </div>
+      </div>
+    </aside>
 
     <!-- Interactieve grafiek in de vorm van een cirkel met verschillende thema's. -->
     <div class="wheel-area">
@@ -150,6 +168,6 @@
     <ol id="topic-stats" class="topic-stats"></ol>
   </aside>
 
-  <script src="app.js?v=direct-pdf-v9"></script>
+  <script src="app.js?v=gray-role-bands-pdf-v10"></script>
 </body>
 </html>

@@ -292,6 +292,11 @@ const legacyDefaultMarkerData = [
   [8, 153, 'green'], [9, 181, 'green'], [10, 210, 'orange'],
   [10, 226, 'green'], [11, 248, 'red'], [11, 258, 'orange'], [11, 268, 'green']
 ];
+const roleDefinitions = {
+  geen: { label: 'Speelt geen rol' },
+  beperkt: { label: 'Speelt beperkte rol' },
+  belangrijk: { label: 'Speelt belangrijke rol' }
+};
 const topicConsequences = activeUser?.stats.topicConsequences ||
   Array.from({ length: topics.length }, () => ({ red: 0, orange: 0, green: 0 }));
 const markerElements = [];
@@ -306,6 +311,14 @@ function arc(a, b, r) {
   const [x1, y1] = point(r, a);
   const [x2, y2] = point(r, b);
   return `M${cx} ${cy} L${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2} Z`;
+}
+
+function annularSector(a, b, innerRadius, outerRadius) {
+  const [outerX1, outerY1] = point(outerRadius, a);
+  const [outerX2, outerY2] = point(outerRadius, b);
+  const [innerX1, innerY1] = point(innerRadius, a);
+  const [innerX2, innerY2] = point(innerRadius, b);
+  return `M${outerX1} ${outerY1} A${outerRadius} ${outerRadius} 0 0 1 ${outerX2} ${outerY2} L${innerX2} ${innerY2} A${innerRadius} ${innerRadius} 0 0 0 ${innerX1} ${innerY1} Z`;
 }
 
 function getTopicTitle(topic) {
@@ -354,9 +367,10 @@ function getTopicConsequenceDetail(topicIndex) {
   const consequenceDetail = details.length
     ? `Gevolgstippen in dit veld: ${details}.`
     : 'Nog geen gevolgstippen in dit veld. Sleep een gekleurde stip naar het veld.';
-  return hasMarkerInTopic(topicIndex)
-    ? `${consequenceDetail} Je kunt maar één stip per veld plaatsen.`
-    : consequenceDetail;
+  const markerLimitDetail = hasMarkerInTopic(topicIndex)
+    ? 'Je kunt maar één stip per veld plaatsen.'
+    : '';
+  return [consequenceDetail, markerLimitDetail].filter(Boolean).join(' ');
 }
 
 topics.forEach((topic, index) => {
@@ -390,6 +404,32 @@ topics.forEach((topic, index) => {
   });
   document.getElementById('sectors').appendChild(sector);
 
+  const roleBands = [
+    { role: 'geen', innerRadius: 112, outerRadius: 182 },
+    { role: 'beperkt', innerRadius: 182, outerRadius: 252 },
+    { role: 'belangrijk', innerRadius: 252, outerRadius: 322 }
+  ];
+  roleBands.forEach(({ role, innerRadius, outerRadius }) => {
+    const definition = roleDefinitions[role];
+    const band = document.createElementNS(ns, 'path');
+    band.setAttribute('d', annularSector(topic.a, topic.b, innerRadius, outerRadius));
+    band.setAttribute('class', `role-band role-${role}`);
+    band.dataset.topic = index;
+    band.dataset.role = role;
+    band.setAttribute('aria-hidden', 'true');
+
+    const showRoleTooltip = event => {
+      showTooltip(event, getTopicTitle(topic), definition.label);
+    };
+    band.addEventListener('pointerenter', showRoleTooltip);
+    band.addEventListener('pointermove', event => {
+      if (consequenceTooltip.classList.contains('is-visible')) showRoleTooltip(event);
+    });
+    band.addEventListener('pointerleave', hideTooltip);
+    band.addEventListener('click', () => selectTopic(index));
+    document.getElementById('sectors').appendChild(band);
+  });
+
   const [labelX, labelY] = point(238, mid);
   const label = document.createElementNS(ns, 'text');
   label.setAttribute('x', labelX);
@@ -413,6 +453,16 @@ topics.forEach((topic, index) => {
   number.setAttribute('class', 'number');
   number.textContent = topic.n;
   document.getElementById('sectors').appendChild(number);
+});
+topics.forEach(topic => {
+  const [x, y] = point(outer, topic.a);
+  const line = document.createElementNS(ns, 'line');
+  line.setAttribute('x1', cx);
+  line.setAttribute('y1', cy);
+  line.setAttribute('x2', x);
+  line.setAttribute('y2', y);
+  line.setAttribute('class', 'spoke');
+  document.getElementById('sectors').appendChild(line);
 });
 
 const svg = document.getElementById('graph');
@@ -617,9 +667,9 @@ async function createGraphImageBlob() {
   context.drawImage(svgImage, 100, 180, 1450, 1450);
 
   const panelX = 1700;
-  const panelY = 650;
+  const panelY = 520;
   const panelWidth = 620;
-  const panelHeight = 420;
+  const panelHeight = 660;
   context.fillStyle = '#f8fafc';
   context.strokeStyle = '#dce4ec';
   context.lineWidth = 3;
@@ -627,7 +677,34 @@ async function createGraphImageBlob() {
   context.strokeRect(panelX, panelY, panelWidth, panelHeight);
   context.fillStyle = '#64748b';
   context.font = '800 30px "Segoe UI", Arial, sans-serif';
-  context.fillText('GEVOLGIMPACT', panelX + 40, panelY + 68);
+  context.fillText('ROL PER VELD', panelX + 40, panelY + 64);
+
+  const roleLegendItems = [
+    { color: '#f1f3f5', label: 'Speelt geen rol' },
+    { color: '#c4cbd3', label: 'Speelt beperkte rol' },
+    { color: '#929ca7', label: 'Speelt belangrijke rol' }
+  ];
+  context.font = '600 27px "Segoe UI", Arial, sans-serif';
+  roleLegendItems.forEach((item, index) => {
+    const y = panelY + 124 + index * 62;
+    context.fillStyle = item.color;
+    context.fillRect(panelX + 34, y - 10, 48, 20);
+    context.strokeStyle = '#68727e';
+    context.lineWidth = 2;
+    context.strokeRect(panelX + 34, y - 10, 48, 20);
+    context.fillStyle = '#092b3a';
+    context.fillText(item.label, panelX + 102, y + 9);
+  });
+
+  context.strokeStyle = '#dce4ec';
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(panelX + 32, panelY + 326);
+  context.lineTo(panelX + panelWidth - 32, panelY + 326);
+  context.stroke();
+  context.fillStyle = '#64748b';
+  context.font = '800 30px "Segoe UI", Arial, sans-serif';
+  context.fillText('GEVOLGIMPACT', panelX + 40, panelY + 378);
 
   const legendItems = [
     { color: '#22b982', label: 'Nauwelijks of geen gevolg' },
@@ -636,7 +713,7 @@ async function createGraphImageBlob() {
   ];
   context.font = '600 27px "Segoe UI", Arial, sans-serif';
   legendItems.forEach((item, index) => {
-    const y = panelY + 150 + index * 90;
+    const y = panelY + 434 + index * 70;
     context.beginPath();
     context.arc(panelX + 54, y, 20, 0, Math.PI * 2);
     context.fillStyle = item.color;

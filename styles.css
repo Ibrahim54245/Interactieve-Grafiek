@@ -7,6 +7,10 @@
   --muted: #64748b;
   --line: #dce4ec;
   --surface: #ffffff;
+  --role-none: #f1f3f5;
+  --role-limited: #c4cbd3;
+  --role-important: #929ca7;
+  --role-outline: #68727e;
 }
 
 * { box-sizing: border-box; }
@@ -27,7 +31,7 @@ body {
   width: min(98vw, 1680px);
   height: min(94vh, 1000px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(160px, 185px);
+  grid-template-columns: minmax(160px, 185px) minmax(0, 1fr) minmax(160px, 185px);
   grid-template-rows: 54px minmax(0, 1fr);
   align-items: stretch;
   gap: 14px;
@@ -359,6 +363,7 @@ body.is-authenticated .shell { visibility: visible; }
   background: #c2410c;
 }
 
+.role-panel,
 .legend {
   align-self: center;
   padding: 18px;
@@ -367,6 +372,8 @@ body.is-authenticated .shell { visibility: visible; }
   background: #f8fafc;
   box-shadow: 0 8px 24px rgba(15,35,55,.05);
 }
+
+.role-panel { grid-column: 1; grid-row: 2; }
 
 .panel-heading {
   margin: 0 0 14px;
@@ -377,10 +384,55 @@ body.is-authenticated .shell { visibility: visible; }
   text-transform: uppercase;
 }
 
+.roles {
+  display: grid;
+  gap: 8px;
+}
+
+.role-card {
+  --role-tone: var(--role-none);
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 9px;
+  border: 1px solid #dce2e8;
+  border-left: 3px solid var(--role-tone);
+  background: #fff;
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+
+.role-card[data-role="beperkt"] { --role-tone: var(--role-limited); }
+.role-card[data-role="belangrijk"] { --role-tone: var(--role-important); }
+.role-card:hover { box-shadow: 0 5px 14px rgba(15,35,55,.07); }
+
+.role-card .board {
+  position: relative;
+  width: 30px;
+  height: 12px;
+}
+
+.role-line {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 8px;
+  border: 1px solid var(--role-outline);
+  border-radius: 999px;
+  background: var(--role-tone);
+  transform: translateY(-50%);
+}
+
+.role-text {
+  font-size: clamp(12px, .9vw, 14px);
+  line-height: 1.3;
+  font-weight: 650;
+}
+
 /* Centrumgebied dat de interactieve cirkelgrafiek bevat. */
 .wheel-area {
   position: relative;
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 2;
   height: 100%;
   display: grid;
@@ -460,6 +512,35 @@ svg {
   stroke-width: 2;
 }
 
+.role-band {
+  fill-opacity: .96;
+  stroke: var(--role-outline);
+  stroke-width: .8;
+  cursor: pointer;
+  transition: fill .18s ease, fill-opacity .18s ease, stroke .18s ease, stroke-width .18s ease, filter .18s ease;
+}
+
+.role-band.role-geen { fill: var(--role-none); }
+.role-band.role-beperkt { fill: var(--role-limited); }
+.role-band.role-belangrijk { fill: var(--role-important); }
+
+.role-band:hover {
+  fill-opacity: 1;
+  stroke: #3f4a56;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 3px rgba(45,55,66,.18));
+}
+
+.role-band.role-geen:hover { fill: #e3d7c3; }
+.role-band.role-beperkt:hover { fill: #aeb5bc; }
+.role-band.role-belangrijk:hover { fill: #606b76; }
+
+.spoke {
+  stroke: #9aa3ad;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
 .ring {
   fill: #fff;
   stroke: #bac6d2;
@@ -480,6 +561,7 @@ svg {
   fill: #092b3a;
   font-size: 20px;
   font-weight: 800;
+  pointer-events: none;
 }
 
 .ring-title { font-size: 17px; }
@@ -498,7 +580,7 @@ svg {
 
 .legend {
   display: flex;
-  grid-column: 2;
+  grid-column: 3;
   grid-row: 2;
   flex-direction: column;
   justify-content: center;
@@ -841,11 +923,16 @@ body { animation: pageEnter .7s ease-out both; }
     padding: 16px;
   }
   .account-bar { grid-column: 1; justify-self: stretch; justify-content: flex-end; }
-  .wheel-area { grid-column: 1; grid-row: 2; height: min(88vw, 700px); min-height: 360px; }
+  .role-panel { grid-column: 1; grid-row: 2; }
+  .roles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .role-card { grid-template-columns: 30px minmax(0, 1fr); min-height: 60px; padding: 9px; }
+  .role-card .board { width: 26px; }
+  .role-text { font-size: 13px; }
+  .wheel-area { grid-column: 1; grid-row: 3; height: min(88vw, 700px); min-height: 360px; }
   .wheel-area > svg { width: min(100%, 700px); max-height: none; }
   .legend {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 4;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
@@ -863,7 +950,10 @@ body { animation: pageEnter .7s ease-out both; }
   .account-name { max-width: 120px; font-size: 11px; }
   .account-button { padding: 7px 8px; font-size: 11px; }
   .shell { padding: 12px; border-radius: 16px; }
-  .legend { padding: 14px; }
+  .role-panel, .legend { padding: 14px; }
+  .roles { grid-template-columns: 1fr; }
+  .role-card { grid-template-columns: 40px minmax(0, 1fr); min-height: 48px; }
+  .role-card .board { width: 36px; }
   .wheel-area { height: min(105vw, 480px); min-height: 300px; }
   .legend { grid-template-columns: 1fr; }
   .legend .panel-heading { grid-column: auto; }
