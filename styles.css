@@ -187,6 +187,17 @@ body.is-authenticated .shell { visibility: visible; }
   white-space: nowrap;
 }
 
+.export-button { margin-right: auto; }
+
+.export-status {
+  max-width: 190px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.export-status:empty { display: none; }
+.export-status.is-error { color: #b91c1c; font-weight: 700; }
+
 .account-button {
   border: 1px solid #8f191d;
   border-radius: 999px;
@@ -847,7 +858,8 @@ body { animation: pageEnter .7s ease-out both; }
 
 @media (max-width: 640px) {
   .auth-card { padding: 26px 22px; }
-  .account-bar { justify-self: stretch; justify-content: space-between; gap: 6px; }
+  .account-bar { justify-self: stretch; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .export-button { margin-right: 0; }
   .account-name { max-width: 120px; font-size: 11px; }
   .account-button { padding: 7px 8px; font-size: 11px; }
   .shell { padding: 12px; border-radius: 16px; }
@@ -870,3 +882,4 @@ body { animation: pageEnter .7s ease-out both; }
   .topic-details { grid-template-columns: 1fr; gap: 12px; }
   .topic-focus h2 { font-size: 27px; }
 }
+

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=auto-start-v3" />
+  <link rel="stylesheet" href="styles.css?v=direct-pdf-v5" />
 </head>
 <body>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
@@ -50,6 +50,8 @@
 
   <main class="shell">
     <div id="account-bar" class="account-bar">
+      <button id="export-pdf" class="account-button export-button" type="button">Exporteer als PDF</button>
+      <span id="export-status" class="export-status" role="status" aria-live="polite"></span>
       <span id="account-name" class="account-name"></span>
       <button id="stats-toggle" class="account-button" type="button" aria-expanded="false">Mijn statistieken</button>
       <button id="logout-button" class="account-button account-logout" type="button">Uitloggen</button>
@@ -148,6 +150,6 @@
     <ol id="topic-stats" class="topic-stats"></ol>
   </aside>
 
-  <script src="app.js?v=one-dot-per-field-v7"></script>
+  <script src="app.js?v=direct-pdf-v9"></script>
 </body>
 </html>

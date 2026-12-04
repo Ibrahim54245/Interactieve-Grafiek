@@ -555,6 +555,184 @@ if (activeUser) {
   document.getElementById('account-bar').hidden = true;
 }
 
+const exportPdfButton = document.getElementById('export-pdf');
+const exportStatus = document.getElementById('export-status');
+const svgStyleProperties = [
+  'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity',
+  'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'visibility',
+  'display', 'font-family', 'font-size', 'font-style', 'font-weight', 'text-anchor',
+  'dominant-baseline', 'letter-spacing', 'word-spacing', 'filter', 'paint-order',
+  'shape-rendering', 'text-rendering'
+];
+
+async function createGraphImageBlob() {
+  const sourceSvg = document.getElementById('graph');
+  const exportSvg = sourceSvg.cloneNode(true);
+  exportSvg.setAttribute('xmlns', ns);
+  exportSvg.setAttribute('width', '1600');
+  exportSvg.setAttribute('height', '1600');
+
+  const sourceElements = [sourceSvg, ...sourceSvg.querySelectorAll('*')];
+  const exportElements = [exportSvg, ...exportSvg.querySelectorAll('*')];
+  sourceElements.forEach((element, index) => {
+    const computedStyle = window.getComputedStyle(element);
+    const inlineStyle = svgStyleProperties
+      .map(property => `${property}:${computedStyle.getPropertyValue(property)}`)
+      .join(';');
+    exportElements[index].setAttribute('style', inlineStyle);
+  });
+  exportSvg.querySelectorAll('.ghost-marker').forEach(marker => marker.remove());
+  exportSvg.querySelectorAll('.marker.dragging').forEach(marker => marker.classList.remove('dragging'));
+
+  const svgBlob = new Blob(
+    [new XMLSerializer().serializeToString(exportSvg)],
+    { type: 'image/svg+xml;charset=utf-8' }
+  );
+  const svgUrl = URL.createObjectURL(svgBlob);
+  const svgImage = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      svgImage.onload = resolve;
+      svgImage.onerror = () => reject(new Error('The graph could not be rendered.'));
+      svgImage.src = svgUrl;
+    });
+  } finally {
+    URL.revokeObjectURL(svgUrl);
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 2400;
+  canvas.height = 1697;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas rendering is unavailable.');
+
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = '#092b3a';
+  context.font = '700 52px "Segoe UI", Arial, sans-serif';
+  context.fillText('Veilige en integere leer- en werkomgeving', 80, 92);
+  context.fillStyle = '#64748b';
+  context.font = '400 28px "Segoe UI", Arial, sans-serif';
+  context.fillText('Mijn interactieve grafiek', 80, 142);
+  context.drawImage(svgImage, 100, 180, 1450, 1450);
+
+  const panelX = 1700;
+  const panelY = 650;
+  const panelWidth = 620;
+  const panelHeight = 420;
+  context.fillStyle = '#f8fafc';
+  context.strokeStyle = '#dce4ec';
+  context.lineWidth = 3;
+  context.fillRect(panelX, panelY, panelWidth, panelHeight);
+  context.strokeRect(panelX, panelY, panelWidth, panelHeight);
+  context.fillStyle = '#64748b';
+  context.font = '800 30px "Segoe UI", Arial, sans-serif';
+  context.fillText('GEVOLGIMPACT', panelX + 40, panelY + 68);
+
+  const legendItems = [
+    { color: '#22b982', label: 'Nauwelijks of geen gevolg' },
+    { color: '#eab308', label: 'Gemiddeld gevolg' },
+    { color: '#cf1016', label: 'Groot gevolg' }
+  ];
+  context.font = '600 27px "Segoe UI", Arial, sans-serif';
+  legendItems.forEach((item, index) => {
+    const y = panelY + 150 + index * 90;
+    context.beginPath();
+    context.arc(panelX + 54, y, 20, 0, Math.PI * 2);
+    context.fillStyle = item.color;
+    context.fill();
+    context.lineWidth = 6;
+    context.strokeStyle = '#fff';
+    context.stroke();
+    context.fillStyle = '#092b3a';
+    context.fillText(item.label, panelX + 100, y + 9);
+  });
+
+  const imageBlob = await new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (blob) resolve(blob);
+      else reject(new Error('The graph image could not be created.'));
+    }, 'image/jpeg', 0.96);
+  });
+  return new Uint8Array(await imageBlob.arrayBuffer());
+}
+
+function createPdfBlob(imageBytes, imageWidth, imageHeight) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  let byteLength = 0;
+  const appendBytes = bytes => {
+    chunks.push(bytes);
+    byteLength += bytes.length;
+  };
+  const appendText = text => appendBytes(encoder.encode(text));
+  const offsets = [0];
+  appendText('%PDF-1.4\n');
+
+  const addObject = (number, parts) => {
+    offsets[number] = byteLength;
+    appendText(`${number} 0 obj\n`);
+    parts.forEach(part => typeof part === 'string' ? appendText(part) : appendBytes(part));
+    appendText('\nendobj\n');
+  };
+
+  const pageWidth = 842;
+  const pageHeight = 595;
+  const content = `q\n${pageWidth} 0 0 ${pageHeight} 0 0 cm\n/Graph Do\nQ`;
+  const contentBytes = encoder.encode(content);
+
+  addObject(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+  addObject(2, ['<< /Type /Pages /Kids [3 0 R] /Count 1 >>']);
+  addObject(3, [
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] `,
+    '/Resources << /XObject << /Graph 4 0 R >> >> /Contents 5 0 R >>'
+  ]);
+  addObject(4, [
+    `<< /Type /XObject /Subtype /Image /Width ${imageWidth} /Height ${imageHeight} `,
+    `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imageBytes.length} >>\nstream\n`,
+    imageBytes,
+    '\nendstream'
+  ]);
+  addObject(5, [
+    `<< /Length ${contentBytes.length} >>\nstream\n`,
+    contentBytes,
+    '\nendstream'
+  ]);
+
+  const xrefOffset = byteLength;
+  appendText(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+  for (let index = 1; index < offsets.length; index++) {
+    appendText(`${String(offsets[index]).padStart(10, '0')} 00000 n \n`);
+  }
+  appendText(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+exportPdfButton.addEventListener('click', async () => {
+  exportPdfButton.disabled = true;
+  exportStatus.classList.remove('is-error');
+  exportStatus.textContent = 'PDF maken...';
+  try {
+    const imageBytes = await createGraphImageBlob();
+    const pdfBlob = createPdfBlob(imageBytes, 2400, 1697);
+    const downloadUrl = URL.createObjectURL(pdfBlob);
+    const downloadLink = document.createElement('a');
+    downloadLink.href = downloadUrl;
+    downloadLink.download = 'mijn-interactieve-grafiek.pdf';
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    exportStatus.textContent = 'PDF-download gestart.';
+  } catch (error) {
+    console.error('PDF export failed:', error);
+    exportStatus.classList.add('is-error');
+    exportStatus.textContent = 'PDF exporteren is mislukt. Probeer het opnieuw.';
+  } finally {
+    exportPdfButton.disabled = false;
+  }
+});
+
 const consequenceNames = {
   red: 'Groot gevolg',
   orange: 'Gemiddeld gevolg',
