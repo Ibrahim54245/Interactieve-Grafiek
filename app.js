@@ -310,6 +310,11 @@ const roleDefinitions = {
   beperkt: { label: 'Speelt beperkte rol' },
   belangrijk: { label: 'Speelt belangrijke rol' }
 };
+const roleBands = [
+  { role: 'geen', innerRadius: 112, outerRadius: 182 },
+  { role: 'beperkt', innerRadius: 182, outerRadius: 252 },
+  { role: 'belangrijk', innerRadius: 252, outerRadius: 322 }
+];
 const topicConsequences = activeUser?.stats.topicConsequences ||
   Array.from({ length: topics.length }, () => ({ red: 0, orange: 0, green: 0 }));
 const markerElements = [];
@@ -443,11 +448,6 @@ topics.forEach((topic, index) => {
   });
   document.getElementById('sectors').appendChild(sector);
 
-  const roleBands = [
-    { role: 'geen', innerRadius: 112, outerRadius: 182 },
-    { role: 'beperkt', innerRadius: 182, outerRadius: 252 },
-    { role: 'belangrijk', innerRadius: 252, outerRadius: 322 }
-  ];
   roleBands.forEach(({ role, innerRadius, outerRadius }) => {
     const definition = roleDefinitions[role];
     const band = document.createElementNS(ns, 'path');
@@ -865,7 +865,10 @@ async function createGraphImageBlob() {
     context.fill();
     context.fillStyle = '#52636a';
     context.font = '600 18px "Segoe UI", Arial, sans-serif';
-    context.fillText(row.label, panelX + 68, rowY + 30, panelWidth - 108);
+    const pdfAnswer = row.roleImportance
+      ? `${row.label} - ${row.roleImportance}`
+      : row.label;
+    context.fillText(pdfAnswer, panelX + 68, rowY + 30, panelWidth - 108);
     if (index < overviewRows.length - 1) {
       context.strokeStyle = '#e2e8f0';
       context.lineWidth = 1;
@@ -1074,6 +1077,18 @@ function getMarkerForTopic(topicIndex) {
   }) ?? null;
 }
 
+function getRoleImportanceForMarker(marker) {
+  const radius = Math.hypot(
+    Number(marker.getAttribute('cx')) - cx,
+    Number(marker.getAttribute('cy')) - cy
+  );
+  const band = roleBands.find(({ innerRadius, outerRadius }) =>
+    radius >= innerRadius && radius <= outerRadius
+  );
+  if (!band) throw new Error('Marker does not belong to a role band.');
+  return roleDefinitions[band.role].label;
+}
+
 function getOverviewRows() {
   return topics.map((topic, index) => {
     const marker = getMarkerForTopic(index);
@@ -1082,6 +1097,7 @@ function getOverviewRows() {
     return {
       topic,
       color,
+      roleImportance: marker ? getRoleImportanceForMarker(marker) : null,
       label: color
         ? `${colorName[0].toUpperCase()}${colorName.slice(1)} (${consequenceNames[color]})`
         : 'Niet ingevuld'
