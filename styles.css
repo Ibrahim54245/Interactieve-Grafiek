@@ -484,7 +484,7 @@ svg {
 
 .sector {
   fill: transparent;
-  stroke: #718096;
+  stroke: #fff;
   stroke-width: 1;
   cursor: pointer;
   transition: .18s;
@@ -494,14 +494,14 @@ svg {
 .sector.active { fill: #eaf1f7; }
 
 .ring {
-  fill: #fff8e9;
+  fill: #fff;
   stroke: #bac6d2;
   stroke-width: 1.2;
   filter: drop-shadow(0 6px 12px rgba(15,35,55,.08));
 }
 
 .spoke {
-  stroke: #64748b;
+  stroke: #fff;
   stroke-width: 1;
 }
 
