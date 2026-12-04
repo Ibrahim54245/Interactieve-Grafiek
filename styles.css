@@ -11,6 +11,9 @@
   --role-limited: #c4cbd3;
   --role-important: #929ca7;
   --role-outline: #68727e;
+  --wheel-paper: #faf7ed;
+  --wheel-sand: #f5d69f;
+  --wheel-line: #899794;
 }
 
 * { box-sizing: border-box; }
@@ -446,7 +449,7 @@ body.is-authenticated .shell { visibility: visible; }
   width: min(82%, 660px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(194,65,12,.06), transparent 70%);
+  background: none;
   pointer-events: none;
 }
 
@@ -513,8 +516,8 @@ svg {
 }
 
 .role-band {
-  fill: var(--role-limited);
-  fill-opacity: .96;
+  fill: var(--wheel-paper);
+  fill-opacity: 1;
   stroke: transparent;
   stroke-width: .8;
   cursor: pointer;
@@ -523,8 +526,8 @@ svg {
 
 .role-band-outline {
   fill: none;
-  stroke: #9aa3ad;
-  stroke-width: 1;
+  stroke: var(--wheel-line);
+  stroke-width: 1.3;
   pointer-events: none;
 }
 
@@ -536,16 +539,27 @@ svg {
 }
 
 .spoke {
-  stroke: #9aa3ad;
-  stroke-width: 1;
+  stroke: var(--wheel-line);
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+.area-divider {
+  stroke: var(--wheel-line);
+  stroke-width: 1.2;
   pointer-events: none;
 }
 
 .ring {
-  fill: #fff;
-  stroke: #bac6d2;
-  stroke-width: 1.2;
-  filter: drop-shadow(0 6px 12px rgba(15,35,55,.08));
+  fill: var(--wheel-sand);
+  stroke: var(--wheel-line);
+  stroke-width: 1.3;
+}
+
+.wheel-face {
+  fill: var(--wheel-paper);
+  stroke: var(--wheel-line);
+  stroke-width: 1.3;
 }
 
 .label {
@@ -566,16 +580,21 @@ svg {
 
 .ring-title { font-size: 17px; }
 
+.topic-icon {
+  fill: var(--navy);
+  pointer-events: none;
+}
+
 .center-ring {
-  fill: #fff;
-  stroke: #cbd5e1;
-  stroke-width: 1.2;
+  fill: #fffdf7;
+  stroke: #fff;
+  stroke-width: 2;
 }
 
 .center-ring-inner {
-  fill: #fff7e6;
-  stroke: #e9c98c;
-  stroke-width: 1.2;
+  fill: var(--wheel-sand);
+  stroke: var(--wheel-line);
+  stroke-width: 1.3;
 }
 
 .legend {
@@ -780,7 +799,7 @@ body { animation: pageEnter .7s ease-out both; }
   z-index: 1;
   transform-origin: center;
   animation: wheelEnter .55s ease-out .08s both;
-  filter: drop-shadow(0 10px 18px rgba(15,35,55,.10));
+  filter: none;
 }
 
 .sector { transform-origin: 410px 410px; }

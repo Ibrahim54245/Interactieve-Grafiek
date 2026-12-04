@@ -3,6 +3,8 @@ const ns = 'http://www.w3.org/2000/svg';
 const cx = 410;
 const cy = 410;
 const outer = 322;
+const ringOuter = 370;
+const wheelRotation = -33;
 
 // Elf onderwerpen met hun naam en hoekbereik binnen de cirkel.
 const topics = [
@@ -23,7 +25,7 @@ const topics = [
     categories: ['Psychisch ontregelend gedrag', 'Dreigend gedrag', 'Radicalisering en extremisme', 'Suïcidaliteit', 'Zorgmijding', 'Ernstige welzijnssignalen', 'Huiselijk geweld']
   },
   {
-    n: 3, title: 'Publieks- en\nomgevings-\nveiligheid', a: -24, b: 9,
+    n: 3, title: 'Publieks- en\nomgevingsveiligheid', a: -24, b: 9,
     area: 'Fysiek & Omgeving', areaKey: 'physical',
     about: 'Incidenten waarbij de veiligheid, orde of het veiligheidsgevoel binnen publieke, collectieve of omgevingsgerichte contexten centraal staat.',
     includes: 'Veiligheidsincidenten tijdens evenementen, protesten en demonstraties, crowd safety, dreiging richting bezoekers of externen, verstoringen met impact op de omgeving, escalaties in publieke ruimtes, ongeoorloofde toegang, onbevoegde aanwezigheid op campuslocaties, overlastsituaties en situaties waarbij de veiligheid van grotere groepen of de directe omgeving in het geding komt.',
@@ -318,6 +320,16 @@ function point(r, angle) {
   return [cx + r * Math.cos(radians), cy + r * Math.sin(radians)];
 }
 
+function rotatePosition(position, degrees) {
+  const radians = degrees * Math.PI / 180;
+  const dx = position.x - cx;
+  const dy = position.y - cy;
+  return {
+    x: cx + dx * Math.cos(radians) - dy * Math.sin(radians),
+    y: cy + dx * Math.sin(radians) + dy * Math.cos(radians)
+  };
+}
+
 function arc(a, b, r) {
   const [x1, y1] = point(r, a);
   const [x2, y2] = point(r, b);
@@ -335,6 +347,20 @@ function annularSector(a, b, innerRadius, outerRadius) {
 function getTopicTitle(topic) {
   return topic.title.replace(/\n/g, ' ').replace(/-(?!\s*en\b)\s/g, '').replace(/\s+/g, ' ');
 }
+
+const topicIconPaths = [
+  'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-2.99 1.34-2.99 3S14.34 11 16 11zM8 11c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5.01 6.34 5.01 8 6.34 11 8 11zM8 13c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zM16 13c-.29 0-.62.02-.97.05 1.16.84 1.97 1.98 1.97 3.45V19h7v-2.5c0-2.31-4.67-3.5-8-3.5z',
+  'M3 3h18v13H3zM10 18h4v2h-4zM8 22h8v-2H8zM11 6h2v5h-2zM11 12h2v2h-2z',
+  'M12 2 2 7v2h20V7L12 2zM4 11h3v8H4zM9 11h3v8H9zM14 11h3v8h-3zM19 11h2v8h-2zM2 20h20v2H2z',
+  'M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 16-4-4 1.41-1.41L11 14.17l5.59-5.59L18 10l-7 7z',
+  'M12 2C7 7 4 10.2 4 14a8 8 0 0 0 16 0c0-3.8-3-7-8-12zm-1 15-3-3 1.4-1.4 1.6 1.6 4.6-4.6L17 11l-6 6z',
+  'M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9zm3 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4z',
+  'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5.33 0-8 2.67-8 5v3h16v-3c0-2.33-2.67-5-8-5z',
+  'M2 4c3-1 6-1 10 1 4-2 7-2 10-1v16c-4-1-7-1-10 1-3-2-6-2-10-1V4zm10 3v12M5 8c2-.5 4 0 5 1M15 9c1-.7 3-1.2 4-1',
+  'M9 2h6v2h-1v4l6 10a3 3 0 0 1-2.6 4.5H6.6A3 3 0 0 1 4 18l6-10V4H9V2zm3 8-5 8h10l-5-8z',
+  'M12 2v20M4 6h16M6 6 2 14h8L6 6zm12 0-4 8h8l-4-8zM7 18h10M4 21h16',
+  'M4 3h16v18H4zM8 8l1.5 1.5L12 7M14 9h3M8 15l1.5 1.5L12 14M14 16h3'
+];
 
 function selectTopic(index) {
   hideTooltip();
@@ -361,6 +387,9 @@ function selectTopic(index) {
   focus.setAttribute('aria-hidden', 'false');
 }
 
+document.getElementById('sectors').setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
+document.getElementById('area-dividers').setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
+
 function getTopicConsequenceDetail(topicIndex) {
   const counts = getConsequencesForTopic(topicIndex);
   const consequenceNamesByColor = [
@@ -384,6 +413,7 @@ function getTopicConsequenceDetail(topicIndex) {
 
 topics.forEach((topic, index) => {
   const mid = (topic.a + topic.b) / 2;
+  const visualMid = mid + wheelRotation;
   const sector = document.createElementNS(ns, 'path');
   sector.setAttribute('d', arc(topic.a, topic.b, outer));
   sector.setAttribute('class', 'sector');
@@ -439,7 +469,7 @@ topics.forEach((topic, index) => {
     document.getElementById('sectors').appendChild(band);
   });
 
-  const [labelX, labelY] = point(238, mid);
+  const [labelX, labelY] = point(238, visualMid);
   const label = document.createElementNS(ns, 'text');
   label.setAttribute('x', labelX);
   label.setAttribute('y', labelY - (topic.title.includes('\n') ? 7 : 0));
@@ -454,14 +484,22 @@ topics.forEach((topic, index) => {
   });
   document.getElementById('topic-labels').appendChild(label);
 
-  const [numberX, numberY] = point(286, mid);
+  const [iconX, iconY] = point(158, visualMid);
+  const icon = document.createElementNS(ns, 'path');
+  icon.setAttribute('d', topicIconPaths[index]);
+  icon.setAttribute('transform', `translate(${iconX - 12} ${iconY - 12})`);
+  icon.setAttribute('class', 'topic-icon');
+  icon.setAttribute('aria-hidden', 'true');
+  document.getElementById('topic-icons').appendChild(icon);
+
+  const [numberX, numberY] = point(286, visualMid);
   const number = document.createElementNS(ns, 'text');
   number.setAttribute('x', numberX);
   number.setAttribute('y', numberY + 7);
   number.setAttribute('text-anchor', 'middle');
   number.setAttribute('class', 'number');
   number.textContent = topic.n;
-  document.getElementById('sectors').appendChild(number);
+  document.getElementById('topic-labels').appendChild(number);
 });
 topics.forEach(topic => {
   const [x, y] = point(outer, topic.a);
@@ -474,11 +512,51 @@ topics.forEach(topic => {
   document.getElementById('sectors').appendChild(line);
 });
 
+[-90, -24, 75, 141, 207].forEach(angle => {
+  const [x1, y1] = point(outer, angle);
+  const [x2, y2] = point(ringOuter, angle);
+  const divider = document.createElementNS(ns, 'line');
+  divider.setAttribute('x1', x1);
+  divider.setAttribute('y1', y1);
+  divider.setAttribute('x2', x2);
+  divider.setAttribute('y2', y2);
+  divider.setAttribute('class', 'area-divider');
+  document.getElementById('area-dividers').appendChild(divider);
+});
+
+[
+  { title: 'Sociaal & Gedrag', start: -123, end: -57 },
+  { title: 'Fysiek & Omgeving', start: -57, end: 42 },
+  { title: 'Digitaal & Informatie', start: 108, end: 42, reverse: true },
+  { title: 'Onderzoek & Kennis', start: 174, end: 108, reverse: true },
+  { title: 'Naleving & Integriteit', start: 174, end: 237 }
+].forEach(({ title, start, end, reverse }, index) => {
+  const radius = 347;
+  const [startX, startY] = point(radius, start);
+  const [endX, endY] = point(radius, end);
+  const pathId = `area-label-path-${index}`;
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('id', pathId);
+  path.setAttribute('d', `M${startX} ${startY} A${radius} ${radius} 0 0 ${reverse ? 0 : 1} ${endX} ${endY}`);
+  document.getElementById('area-label-paths').appendChild(path);
+
+  const label = document.createElementNS(ns, 'text');
+  label.setAttribute('class', 'number ring-title');
+  const textPath = document.createElementNS(ns, 'textPath');
+  textPath.setAttribute('href', `#${pathId}`);
+  textPath.setAttribute('startOffset', '50%');
+  textPath.setAttribute('text-anchor', 'middle');
+  textPath.textContent = title;
+  label.appendChild(textPath);
+  document.getElementById('area-labels').appendChild(label);
+});
+
 const svg = document.getElementById('graph');
 const markerGroup = document.getElementById('markers');
 const resetButton = document.getElementById('reset-markers');
 const markerStorageKey = 'interactieve-grafiek-marker-posities';
 let statsPanelOpen = false;
+markerGroup.setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
 
 function formatPlayTime(milliseconds) {
   const totalSeconds = Math.floor(milliseconds / 1000);
@@ -898,7 +976,8 @@ function svgPoint(event) {
   const point = svg.createSVGPoint();
   point.x = event.clientX;
   point.y = event.clientY;
-  return point.matrixTransform(svg.getScreenCTM().inverse());
+  const screenPosition = point.matrixTransform(svg.getScreenCTM().inverse());
+  return rotatePosition({ x: screenPosition.x, y: screenPosition.y }, -wheelRotation);
 }
 
 function getMarkerStorageKey() {

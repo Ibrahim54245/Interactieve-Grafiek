@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=topic-details-v9" />
+  <link rel="stylesheet" href="styles.css?v=reference-wheel-v10" />
 </head>
 <body>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
@@ -80,19 +80,17 @@
     <div class="wheel-area">
       <svg id="graph" viewBox="0 0 820 820" role="img" aria-label="Interactieve cirkel met elf thema's">
         <g id="wheel">
+          <defs id="area-label-paths"></defs>
           <circle cx="410" cy="410" r="370" class="ring"/>
-          <circle cx="410" cy="410" r="322" fill="#fffdf7" stroke="#06364a" stroke-width="1.2"/>
+          <circle cx="410" cy="410" r="322" class="wheel-face"/>
 
           <g id="sectors"></g>
+          <g id="area-dividers"></g>
           <circle cx="410" cy="410" r="322" class="role-band-outline"/>
           <g id="markers"></g>
+          <g id="topic-icons"></g>
           <g id="topic-labels"></g>
-
-          <text x="672" y="187" class="number ring-title" transform="rotate(49.5 672 187)" text-anchor="middle">Sociaal &amp; Gedrag</text>
-          <text x="230" y="117" class="number ring-title" transform="rotate(-31.5 230 117)" text-anchor="middle">Naleving &amp; Integriteit</text>
-          <text x="68" y="446" class="number ring-title" transform="rotate(-96 68 446)" text-anchor="middle">Onderzoek &amp; Kennis</text>
-          <text x="304" y="737" class="number ring-title" transform="rotate(18 304 737)" text-anchor="middle">Digitaal &amp; Informatie</text>
-          <text x="666" y="640" class="number ring-title" transform="rotate(-48 666 640)" text-anchor="middle">Fysiek &amp; Omgeving</text>
+          <g id="area-labels"></g>
 
           <circle cx="410" cy="410" r="112" class="center-ring"/>
           <circle cx="410" cy="410" r="96" class="center-ring-inner"/>
@@ -170,6 +168,6 @@
     <ol id="topic-stats" class="topic-stats"></ol>
   </aside>
 
-  <script src="app.js?v=topic-details-v11"></script>
+  <script src="app.js?v=reference-wheel-v14"></script>
 </body>
 </html>
