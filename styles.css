@@ -513,6 +513,7 @@ svg {
 }
 
 .role-band {
+  fill: var(--role-limited);
   fill-opacity: .96;
   stroke: transparent;
   stroke-width: .8;
@@ -520,9 +521,12 @@ svg {
   transition: fill .18s ease, fill-opacity .18s ease, stroke .18s ease, stroke-width .18s ease, filter .18s ease;
 }
 
-.role-band.role-geen { fill: var(--role-none); }
-.role-band.role-beperkt { fill: var(--role-limited); }
-.role-band.role-belangrijk { fill: var(--role-important); }
+.role-band-outline {
+  fill: none;
+  stroke: #9aa3ad;
+  stroke-width: 1;
+  pointer-events: none;
+}
 
 .role-band:hover {
   fill-opacity: 1;
@@ -530,10 +534,6 @@ svg {
   stroke-width: 1.8;
   filter: drop-shadow(0 0 3px rgba(45,55,66,.18));
 }
-
-.role-band.role-geen:hover { fill: #e3d7c3; }
-.role-band.role-beperkt:hover { fill: #aeb5bc; }
-.role-band.role-belangrijk:hover { fill: #606b76; }
 
 .spoke {
   stroke: #9aa3ad;
