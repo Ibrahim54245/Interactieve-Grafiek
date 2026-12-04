@@ -556,6 +556,12 @@ topics.forEach(topic => {
 const svg = document.getElementById('graph');
 const markerGroup = document.getElementById('markers');
 const resetButton = document.getElementById('reset-markers');
+const processForm = document.getElementById('process-form');
+const processInput = document.getElementById('process-name');
+const processStatus = document.getElementById('process-status');
+const completionStatus = document.getElementById('completion-status');
+const overviewButton = document.getElementById('overview-button');
+const overviewPanel = document.getElementById('overview-panel');
 const markerStorageKey = 'interactieve-grafiek-marker-posities';
 let statsPanelOpen = false;
 markerGroup.setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
@@ -667,6 +673,42 @@ function setStatsPanel(open) {
 }
 
 renderStats();
+processInput.value = activeUser?.processName ?? '';
+if (processInput.value) {
+  processStatus.textContent = 'Proces opgeslagen.';
+  processStatus.dataset.state = 'success';
+}
+processInput.addEventListener('input', () => {
+  processStatus.textContent = 'Druk op Enter om het proces op te slaan.';
+  delete processStatus.dataset.state;
+});
+processForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const processName = processInput.value.trim();
+  if (!processName) {
+    processStatus.textContent = 'Vul eerst een proces in.';
+    processStatus.dataset.state = 'error';
+    processInput.focus();
+    return;
+  }
+  if (!activeUser) {
+    processStatus.textContent = 'Meld je aan om het proces op te slaan.';
+    processStatus.dataset.state = 'error';
+    return;
+  }
+
+  const previousProcessName = activeUser.processName;
+  activeUser.processName = processName;
+  if (!saveDemoUsers()) {
+    activeUser.processName = previousProcessName;
+    processInput.value = previousProcessName ?? '';
+    processStatus.textContent = 'Opslaan is mislukt. Controleer of browseropslag beschikbaar is.';
+    processStatus.dataset.state = 'error';
+    return;
+  }
+  processStatus.textContent = 'Proces opgeslagen.';
+  processStatus.dataset.state = 'success';
+});
 
 if (activeUser) {
   setInterval(commitPlayTime, 15000);
@@ -755,10 +797,10 @@ async function createGraphImageBlob() {
   context.fillText('Mijn interactieve grafiek', 80, 142);
   context.drawImage(svgImage, 100, 180, 1450, 1450);
 
-  const panelX = 1700;
-  const panelY = 520;
-  const panelWidth = 620;
-  const panelHeight = 660;
+  const panelX = 1600;
+  const panelY = 180;
+  const panelWidth = 720;
+  const panelHeight = 1450;
   context.fillStyle = '#f8fafc';
   context.strokeStyle = '#dce4ec';
   context.lineWidth = 3;
@@ -766,52 +808,99 @@ async function createGraphImageBlob() {
   context.strokeRect(panelX, panelY, panelWidth, panelHeight);
   context.fillStyle = '#64748b';
   context.font = '800 30px "Segoe UI", Arial, sans-serif';
-  context.fillText('ROL PER VELD', panelX + 40, panelY + 64);
+  context.fillText('OVERZICHT', panelX + 40, panelY + 54);
+  context.fillStyle = '#64748b';
+  context.font = '700 22px "Segoe UI", Arial, sans-serif';
+  context.fillText('Proces', panelX + 40, panelY + 102);
 
-  const roleLegendItems = [
-    { color: '#f1f3f5', label: 'Speelt geen rol' },
-    { color: '#c4cbd3', label: 'Speelt beperkte rol' },
-    { color: '#929ca7', label: 'Speelt belangrijke rol' }
-  ];
-  context.font = '600 27px "Segoe UI", Arial, sans-serif';
-  roleLegendItems.forEach((item, index) => {
-    const y = panelY + 124 + index * 62;
-    context.fillStyle = item.color;
-    context.fillRect(panelX + 34, y - 10, 48, 20);
-    context.strokeStyle = '#68727e';
-    context.lineWidth = 2;
-    context.strokeRect(panelX + 34, y - 10, 48, 20);
+  const processName = activeUser?.processName || 'Niet ingevuld';
+  const processLines = [];
+  context.font = '600 25px "Segoe UI", Arial, sans-serif';
+  processName.split(/\s+/).forEach(word => {
+    const currentLine = processLines[processLines.length - 1] || '';
+    const nextLine = currentLine ? `${currentLine} ${word}` : word;
+    if (currentLine && context.measureText(nextLine).width > panelWidth - 80) {
+      processLines.push(word);
+    } else if (processLines.length) {
+      processLines[processLines.length - 1] = nextLine;
+    } else {
+      processLines.push(nextLine);
+    }
+  });
+  processLines.slice(0, 3).forEach((line, index) => {
     context.fillStyle = '#092b3a';
-    context.fillText(item.label, panelX + 102, y + 9);
+    context.fillText(line, panelX + 40, panelY + 140 + index * 30, panelWidth - 80);
+  });
+  const completed = getOverviewRows().every(row => row.color !== null);
+  context.fillStyle = completed ? '#147d52' : '#a20c13';
+  context.font = '700 21px "Segoe UI", Arial, sans-serif';
+  context.fillText(
+    completed ? 'Alle velden ingevuld' : 'Niet alles ingevuld',
+    panelX + 40,
+    panelY + 245
+  );
+
+  context.strokeStyle = '#dce4ec';
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(panelX + 32, panelY + 275);
+  context.lineTo(panelX + panelWidth - 32, panelY + 275);
+  context.stroke();
+  context.fillStyle = '#64748b';
+  context.font = '800 30px "Segoe UI", Arial, sans-serif';
+  context.fillText('VELDEN', panelX + 40, panelY + 320);
+
+  const overviewRows = getOverviewRows();
+  overviewRows.forEach((row, index) => {
+    const rowY = panelY + 365 + index * 70;
+    context.fillStyle = '#092b3a';
+    context.font = '700 21px "Segoe UI", Arial, sans-serif';
+    context.fillText(`${row.topic.n}. ${getTopicTitle(row.topic)}`, panelX + 40, rowY, panelWidth - 80);
+    context.beginPath();
+    context.arc(panelX + 48, rowY + 24, 9, 0, Math.PI * 2);
+    context.fillStyle = row.color
+      ? { red: '#cf1016', orange: '#eab308', green: '#22b982' }[row.color]
+      : '#cbd5e1';
+    context.fill();
+    context.fillStyle = '#52636a';
+    context.font = '600 18px "Segoe UI", Arial, sans-serif';
+    context.fillText(row.label, panelX + 68, rowY + 30, panelWidth - 108);
+    if (index < overviewRows.length - 1) {
+      context.strokeStyle = '#e2e8f0';
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(panelX + 36, rowY + 47);
+      context.lineTo(panelX + panelWidth - 36, rowY + 47);
+      context.stroke();
+    }
   });
 
   context.strokeStyle = '#dce4ec';
   context.lineWidth = 2;
   context.beginPath();
-  context.moveTo(panelX + 32, panelY + 326);
-  context.lineTo(panelX + panelWidth - 32, panelY + 326);
+  context.moveTo(panelX + 32, panelY + 1145);
+  context.lineTo(panelX + panelWidth - 32, panelY + 1145);
   context.stroke();
   context.fillStyle = '#64748b';
-  context.font = '800 30px "Segoe UI", Arial, sans-serif';
-  context.fillText('GEVOLGIMPACT', panelX + 40, panelY + 378);
-
+  context.font = '800 27px "Segoe UI", Arial, sans-serif';
+  context.fillText('GEVOLGIMPACT', panelX + 40, panelY + 1190);
   const legendItems = [
     { color: '#22b982', label: 'Nauwelijks of geen gevolg' },
     { color: '#eab308', label: 'Gemiddeld gevolg' },
     { color: '#cf1016', label: 'Groot gevolg' }
   ];
-  context.font = '600 27px "Segoe UI", Arial, sans-serif';
+  context.font = '600 23px "Segoe UI", Arial, sans-serif';
   legendItems.forEach((item, index) => {
-    const y = panelY + 434 + index * 70;
+    const y = panelY + 1230 + index * 52;
     context.beginPath();
-    context.arc(panelX + 54, y, 20, 0, Math.PI * 2);
+    context.arc(panelX + 54, y, 13, 0, Math.PI * 2);
     context.fillStyle = item.color;
     context.fill();
-    context.lineWidth = 6;
+    context.lineWidth = 4;
     context.strokeStyle = '#fff';
     context.stroke();
     context.fillStyle = '#092b3a';
-    context.fillText(item.label, panelX + 100, y + 9);
+    context.fillText(item.label, panelX + 88, y + 8);
   });
 
   const imageBlob = await new Promise((resolve, reject) => {
@@ -974,6 +1063,73 @@ function hasMarkerInTopic(topicIndex, excludedMarker = null) {
   });
 }
 
+function getMarkerForTopic(topicIndex) {
+  return markerElements.find(marker => {
+    const position = {
+      x: Number(marker.getAttribute('cx')),
+      y: Number(marker.getAttribute('cy'))
+    };
+    return getDropTarget(position).topicIndex === topicIndex;
+  }) ?? null;
+}
+
+function getOverviewRows() {
+  return topics.map((topic, index) => {
+    const marker = getMarkerForTopic(index);
+    const color = marker?.dataset.color ?? null;
+    const colorName = color ? consequenceColorNames[color] : null;
+    return {
+      topic,
+      color,
+      label: color
+        ? `${colorName[0].toUpperCase()}${colorName.slice(1)} (${consequenceNames[color]})`
+        : 'Niet ingevuld'
+    };
+  });
+}
+
+function updateCompletionStatus() {
+  const rows = getOverviewRows();
+  const complete = rows.every(row => row.color !== null);
+  completionStatus.textContent = complete ? 'Alle velden ingevuld' : 'Niet alles ingevuld';
+  completionStatus.dataset.complete = String(complete);
+  overviewButton.hidden = !complete;
+  if (!complete) {
+    overviewPanel.hidden = true;
+    overviewButton.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function renderOverview() {
+  const rows = getOverviewRows();
+  document.getElementById('overview-process').textContent =
+    activeUser?.processName || 'Niet ingevuld';
+  document.getElementById('overview-completion').textContent = completionStatus.textContent;
+  document.getElementById('overview-answers').replaceChildren(...rows.map(row => {
+    const item = document.createElement('li');
+    item.className = 'overview-answer-row';
+    const topic = document.createElement('span');
+    topic.className = 'overview-topic';
+    topic.textContent = getTopicTitle(row.topic);
+    const answer = document.createElement('span');
+    answer.className = 'overview-answer-color';
+    const dot = document.createElement('span');
+    dot.className = `overview-color-dot${row.color ? ` ${row.color}` : ''}`;
+    dot.setAttribute('aria-hidden', 'true');
+    answer.append(dot, document.createTextNode(row.label));
+    item.append(topic, answer);
+    return item;
+  }));
+  overviewPanel.hidden = false;
+  overviewButton.setAttribute('aria-expanded', 'true');
+}
+
+overviewButton.addEventListener('click', renderOverview);
+document.getElementById('overview-close').addEventListener('click', () => {
+  overviewPanel.hidden = true;
+  overviewButton.setAttribute('aria-expanded', 'false');
+});
+
 function svgPoint(event) {
   const point = svg.createSVGPoint();
   point.x = event.clientX;
@@ -1077,6 +1233,7 @@ function createPlacedMarker(color, position, shouldSave = true) {
     } else if (shouldSave) {
       saveMarkerPositions();
     }
+    updateCompletionStatus();
     initialPosition = null;
   };
   marker.addEventListener('pointerup', finishDrag);
@@ -1103,6 +1260,7 @@ function createPlacedMarker(color, position, shouldSave = true) {
 
   markerGroup.appendChild(marker);
   markerElements.push(marker);
+  if (shouldSave) updateCompletionStatus();
   if (shouldSave) {
     markersCleared = false;
     saveMarkerPositions();
@@ -1197,6 +1355,7 @@ document.querySelectorAll('.legend-source').forEach(source => {
 });
 
 loadSavedMarkerPositions();
+updateCompletionStatus();
 resetButton.classList.toggle('visible', hasChoices());
 resetButton.addEventListener('click', () => {
   if (activeUser && hasChoices()) activeUser.stats.resets++;
@@ -1208,6 +1367,7 @@ resetButton.addEventListener('click', () => {
   markerElements.splice(0).forEach(marker => marker.remove());
   markersCleared = true;
   saveMarkerPositions();
+  updateCompletionStatus();
   if (activeUser) {
     activeUser.stats.topicConsequences = topicConsequences;
     saveDemoUsers();
