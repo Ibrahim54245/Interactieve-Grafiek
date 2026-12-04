@@ -354,7 +354,9 @@ function getTopicConsequenceDetail(topicIndex) {
   const consequenceDetail = details.length
     ? `Gevolgstippen in dit veld: ${details}.`
     : 'Nog geen gevolgstippen in dit veld. Sleep een gekleurde stip naar het veld.';
-  return consequenceDetail;
+  return hasMarkerInTopic(topicIndex)
+    ? `${consequenceDetail} Je kunt maar één stip per veld plaatsen.`
+    : consequenceDetail;
 }
 
 topics.forEach((topic, index) => {
@@ -618,6 +620,16 @@ function getDropTarget(position) {
   return topicIndex < 0 ? { topicIndex: null, boundaryAngle: null } : { topicIndex, boundaryAngle: null };
 }
 
+function hasMarkerInTopic(topicIndex, excludedMarker = null) {
+  return markerElements.some(marker => {
+    if (marker === excludedMarker) return false;
+    return getDropTarget({
+      x: Number(marker.getAttribute('cx')),
+      y: Number(marker.getAttribute('cy'))
+    }).topicIndex === topicIndex;
+  });
+}
+
 function svgPoint(event) {
   const point = svg.createSVGPoint();
   point.x = event.clientX;
@@ -676,10 +688,15 @@ function createPlacedMarker(color, position, shouldSave = true) {
   marker.dataset.color = color;
 
   let isDragging = false;
+  let initialPosition = null;
   marker.addEventListener('pointerdown', event => {
     event.preventDefault();
     event.stopPropagation();
     isDragging = true;
+    initialPosition = {
+      x: Number(marker.getAttribute('cx')),
+      y: Number(marker.getAttribute('cy'))
+    };
     marker.classList.add('dragging');
     marker.setPointerCapture(event.pointerId);
   });
@@ -700,7 +717,22 @@ function createPlacedMarker(color, position, shouldSave = true) {
     isDragging = false;
     marker.classList.remove('dragging');
     if (event && marker.hasPointerCapture(event.pointerId)) marker.releasePointerCapture(event.pointerId);
-    if (shouldSave) saveMarkerPositions();
+    const position = {
+      x: Number(marker.getAttribute('cx')),
+      y: Number(marker.getAttribute('cy'))
+    };
+    const target = getDropTarget(position);
+    if (target.topicIndex !== null && hasMarkerInTopic(target.topicIndex, marker)) {
+      marker.setAttribute('cx', initialPosition.x);
+      marker.setAttribute('cy', initialPosition.y);
+      marker.setAttribute('aria-label', getMarkerDetail(marker.dataset.color, initialPosition).detail);
+      if (event.type === 'pointerup') {
+        showTooltip(event, 'Dit veld heeft al een stip', 'Per veld kun je maar één stip plaatsen.');
+      }
+    } else if (shouldSave) {
+      saveMarkerPositions();
+    }
+    initialPosition = null;
   };
   marker.addEventListener('pointerup', finishDrag);
   marker.addEventListener('pointercancel', finishDrag);
@@ -757,14 +789,20 @@ function loadSavedMarkerPositions() {
   const positionsToRestore = hasLegacyDefaultSet
     ? savedPositions.slice(legacyDefaultMarkerData.length)
     : savedPositions;
+  let positionsChanged = positionsToRestore.length !== savedPositions.length;
   positionsToRestore.forEach(position => {
     const color = position?.color;
     const x = Number(position?.cx);
     const y = Number(position?.cy);
     if (!Object.hasOwn(consequenceNames, color) || !Number.isFinite(x) || !Number.isFinite(y)) return;
+    const target = getDropTarget({ x, y });
+    if (target.topicIndex !== null && hasMarkerInTopic(target.topicIndex)) {
+      positionsChanged = true;
+      return;
+    }
     createPlacedMarker(color, { x, y }, false);
   });
-  if (positionsToRestore.length !== savedPositions.length) saveMarkerPositions();
+  if (positionsChanged) saveMarkerPositions();
 }
 
 // Sleep een gevolgkleur naar het wiel om op die plek een stip toe te voegen.
@@ -794,6 +832,10 @@ document.querySelectorAll('.legend-source').forEach(source => {
     source._ghost.remove();
     const position = svgPoint(event);
     const target = getDropTarget(position);
+    if (target.topicIndex !== null && hasMarkerInTopic(target.topicIndex)) {
+      showTooltip(event, 'Dit veld heeft al een stip', 'Per veld kun je maar één stip plaatsen.');
+      return;
+    }
     if (target.topicIndex !== null || target.boundaryAngle !== null) {
       const marker = createPlacedMarker(source.dataset.color, position);
       recordMarkerPlacement(source.dataset.color, target.topicIndex);
