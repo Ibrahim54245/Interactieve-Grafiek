@@ -247,6 +247,55 @@ body.is-authenticated .shell { visibility: visible; }
 
 .stats-panel[hidden] { display: none; }
 
+.version-description,
+.version-note {
+  color: #52636a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.version-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.version-item {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #e8edf3;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.version-item-title {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.version-item-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.version-item-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.version-item-links a { color: #9f1d22; }
+.version-item-links a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.version-note { margin: 16px 0 0; }
+.version-status { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.version-status.is-error { color: #a20c13; font-weight: 700; }
+
 .overview-panel {
   top: 50%;
   left: 50%;
@@ -493,6 +542,30 @@ body.is-authenticated .shell { visibility: visible; }
 
 .completion-status[data-complete="true"] { color: #147d52; }
 
+.topic-progress {
+  height: 9px;
+  overflow: hidden;
+  margin-top: 9px;
+  border-radius: 999px;
+  background: #e8edf3;
+}
+
+.topic-progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #22b982, #0f766e);
+  transition: width .45s cubic-bezier(.2,.8,.2,1);
+}
+
+.topic-progress-label {
+  min-height: 16px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+
 .overview-button {
   width: 100%;
   margin-top: 12px;
@@ -517,6 +590,28 @@ body.is-authenticated .shell { visibility: visible; }
   border-radius: 50%;
   background: none;
   pointer-events: none;
+}
+
+.completion-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.completion-confetti span {
+  position: absolute;
+  top: 22%;
+  width: 9px;
+  height: 15px;
+  border-radius: 2px;
+  animation: confetti-fall 1.15s cubic-bezier(.2,.7,.3,1) forwards;
+}
+
+@keyframes confetti-fall {
+  from { opacity: 1; transform: translateY(0) rotate(0deg); }
+  to { opacity: 0; transform: translate(var(--drift), 420px) rotate(680deg); }
 }
 
 svg {

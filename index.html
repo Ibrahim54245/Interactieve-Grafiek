@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=reference-wheel-v12" />
+  <link rel="stylesheet" href="styles.css?v=reference-wheel-v14" />
 </head>
 <body>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
@@ -53,6 +53,7 @@
       <button id="export-pdf" class="account-button export-button" type="button">Exporteer als PDF</button>
       <span id="export-status" class="export-status" role="status" aria-live="polite"></span>
       <span id="account-name" class="account-name"></span>
+      <button id="version-toggle" class="account-button" type="button" aria-expanded="false">Versiebeheer</button>
       <button id="stats-toggle" class="account-button" type="button" aria-expanded="false">Mijn statistieken</button>
       <button id="logout-button" class="account-button account-logout" type="button">Uitloggen</button>
     </div>
@@ -66,6 +67,10 @@
         <p id="process-status" class="process-status" role="status" aria-live="polite">Druk op Enter om het proces op te slaan.</p>
       </form>
       <p id="completion-status" class="completion-status" role="status" aria-live="polite">Niet alles ingevuld</p>
+      <div id="topic-progress" class="topic-progress" role="progressbar" aria-label="Ingevulde thema's" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0">
+        <div id="topic-progress-fill" class="topic-progress-fill"></div>
+      </div>
+      <p id="topic-progress-label" class="topic-progress-label">Begin met een thema</p>
       <button id="overview-button" class="account-button overview-button" type="button" aria-expanded="false" hidden>Overzicht</button>
     </aside>
 
@@ -170,6 +175,16 @@
     <ol id="topic-stats" class="topic-stats"></ol>
   </aside>
 
-  <script src="app.js?v=reference-wheel-v17"></script>
+  <aside id="version-panel" class="stats-panel version-panel" aria-labelledby="version-title" hidden>
+    <button id="version-close" class="stats-close" type="button" aria-label="Versiebeheer sluiten">×</button>
+    <span class="stats-kicker">GITHUB-COMMITS</span>
+    <h2 id="version-title">Versiebeheer</h2>
+    <p class="version-description">Bekijk eerdere versies van de websitebestanden via de GitHub-geschiedenis.</p>
+    <p id="version-status" class="version-status" role="status" aria-live="polite"></p>
+    <ol id="version-list" class="version-list"></ol>
+    <p class="version-note">Dit toont de bestanden van een commit, geen werkende preview. De live website terugzetten kan niet vanuit deze pagina; dat moet via GitHub en daarna opnieuw publiceren.</p>
+  </aside>
+
+  <script src="app.js?v=reference-wheel-v19"></script>
 </body>
 </html>

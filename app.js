@@ -560,10 +560,17 @@ const processForm = document.getElementById('process-form');
 const processInput = document.getElementById('process-name');
 const processStatus = document.getElementById('process-status');
 const completionStatus = document.getElementById('completion-status');
+const topicProgress = document.getElementById('topic-progress');
+const topicProgressFill = document.getElementById('topic-progress-fill');
+const topicProgressLabel = document.getElementById('topic-progress-label');
 const overviewButton = document.getElementById('overview-button');
 const overviewPanel = document.getElementById('overview-panel');
 const markerStorageKey = 'interactieve-grafiek-marker-posities';
 let statsPanelOpen = false;
+let versionHistoryLoaded = false;
+let versionHistoryLoading = false;
+let previousCompletionCount = null;
+let completionConfetti = null;
 markerGroup.setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
 
 function formatPlayTime(milliseconds) {
@@ -669,7 +676,93 @@ function setStatsPanel(open) {
   const panel = document.getElementById('stats-panel');
   panel.hidden = !open;
   document.getElementById('stats-toggle').setAttribute('aria-expanded', String(open));
-  if (open) renderStats();
+  if (open) {
+    document.getElementById('version-panel').hidden = true;
+    document.getElementById('version-toggle').setAttribute('aria-expanded', 'false');
+    renderStats();
+  }
+}
+
+async function loadVersionHistory() {
+  if (versionHistoryLoaded || versionHistoryLoading) return;
+  versionHistoryLoading = true;
+  const status = document.getElementById('version-status');
+  const list = document.getElementById('version-list');
+  status.classList.remove('is-error');
+  status.textContent = 'Commits laden...';
+  list.replaceChildren();
+
+  const commits = [];
+  let page = 1;
+  try {
+    while (true) {
+      const response = await fetch(
+        `https://api.github.com/repos/Ibrahim54245/Interactieve-Grafiek/commits?per_page=100&page=${page}`,
+        { headers: { Accept: 'application/vnd.github+json' } }
+      );
+      if (!response.ok) {
+        if (response.status === 403) throw new Error('GitHub heeft het aantal verzoeken tijdelijk beperkt. Probeer het later opnieuw.');
+        if (response.status === 404) throw new Error('De GitHub-repository met versiegeschiedenis is niet gevonden.');
+        throw new Error(`GitHub gaf een foutmelding (HTTP ${response.status}).`);
+      }
+
+      const pageCommits = await response.json();
+      if (!Array.isArray(pageCommits) || pageCommits.some(commit =>
+        !/^[a-f0-9]{40}$/i.test(commit?.sha || '') ||
+        typeof commit?.commit?.message !== 'string' ||
+        typeof commit?.commit?.committer?.date !== 'string'
+      )) {
+        throw new Error('GitHub stuurde versiegegevens in een ongeldig formaat.');
+      }
+      commits.push(...pageCommits);
+      if (pageCommits.length < 100) break;
+      page++;
+    }
+
+    commits.forEach(commit => {
+      const item = document.createElement('li');
+      item.className = 'version-item';
+
+      const title = document.createElement('span');
+      title.className = 'version-item-title';
+      title.textContent = commit.commit.message.split(/\r?\n/, 1)[0] || 'Commit zonder omschrijving';
+
+      const date = new Date(commit.commit.committer.date);
+      if (Number.isNaN(date.getTime())) throw new Error('GitHub stuurde een ongeldige commitdatum.');
+      const metadata = document.createElement('span');
+      metadata.className = 'version-item-meta';
+      metadata.textContent = `${commit.sha.slice(0, 7)} · ${date.toLocaleString('nl-NL', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      })}`;
+
+      const links = document.createElement('div');
+      links.className = 'version-item-links';
+      const filesLink = document.createElement('a');
+      filesLink.href = `https://github.com/Ibrahim54245/Interactieve-Grafiek/tree/${commit.sha}`;
+      filesLink.target = '_blank';
+      filesLink.rel = 'noopener noreferrer';
+      filesLink.textContent = 'Bestanden bekijken';
+      const commitLink = document.createElement('a');
+      commitLink.href = `https://github.com/Ibrahim54245/Interactieve-Grafiek/commit/${commit.sha}`;
+      commitLink.target = '_blank';
+      commitLink.rel = 'noopener noreferrer';
+      commitLink.textContent = 'Commitdetails';
+      links.append(filesLink, commitLink);
+      item.append(title, metadata, links);
+      list.appendChild(item);
+    });
+
+    status.textContent = `${commits.length} ${commits.length === 1 ? 'commit gevonden.' : 'commits gevonden.'}`;
+    versionHistoryLoaded = true;
+  } catch (error) {
+    status.textContent = error instanceof TypeError
+      ? 'De versiegeschiedenis kon niet worden geladen. Controleer je internetverbinding en probeer het opnieuw.'
+      : error.message;
+    status.classList.add('is-error');
+  } finally {
+    versionHistoryLoading = false;
+  }
 }
 
 renderStats();
@@ -724,6 +817,16 @@ if (activeUser) {
   window.addEventListener('beforeunload', commitPlayTime);
   document.getElementById('stats-toggle').addEventListener('click', () => setStatsPanel(!statsPanelOpen));
   document.getElementById('stats-close').addEventListener('click', () => setStatsPanel(false));
+  const versionToggle = document.getElementById('version-toggle');
+  const versionPanel = document.getElementById('version-panel');
+  const setVersionPanel = open => {
+    if (open) setStatsPanel(false);
+    versionPanel.hidden = !open;
+    versionToggle.setAttribute('aria-expanded', String(open));
+    if (open && !versionHistoryLoaded) loadVersionHistory();
+  };
+  versionToggle.addEventListener('click', () => setVersionPanel(versionPanel.hidden));
+  document.getElementById('version-close').addEventListener('click', () => setVersionPanel(false));
   document.getElementById('logout-button').addEventListener('click', () => {
     commitPlayTime();
     try {
@@ -1107,14 +1210,50 @@ function getOverviewRows() {
 
 function updateCompletionStatus() {
   const rows = getOverviewRows();
-  const complete = rows.every(row => row.color !== null);
+  const completedCount = rows.filter(row => row.color !== null).length;
+  const complete = completedCount === topics.length;
   completionStatus.textContent = complete ? 'Alle velden ingevuld' : 'Niet alles ingevuld';
   completionStatus.dataset.complete = String(complete);
+  topicProgress.setAttribute('aria-valuenow', String(completedCount));
+  topicProgress.setAttribute('aria-valuetext', `${completedCount} van ${topics.length} thema's ingevuld`);
+  topicProgressFill.style.width = `${completedCount / topics.length * 100}%`;
+  topicProgressLabel.textContent = complete
+    ? 'Alles compleet - goed gedaan!'
+    : completedCount === 0
+      ? 'Begin met een thema'
+      : `${completedCount} van ${topics.length} thema's ingevuld · nog ${topics.length - completedCount} te gaan`;
+  if (previousCompletionCount !== null && previousCompletionCount < topics.length && complete) {
+    celebrateCompletion();
+  }
+  previousCompletionCount = completedCount;
   overviewButton.hidden = !complete;
   if (!complete) {
     overviewPanel.hidden = true;
     overviewButton.setAttribute('aria-expanded', 'false');
   }
+}
+
+function celebrateCompletion() {
+  const wheelArea = document.querySelector('.wheel-area');
+  if (completionConfetti) completionConfetti.remove();
+  const confetti = document.createElement('div');
+  confetti.className = 'completion-confetti';
+  confetti.setAttribute('aria-hidden', 'true');
+  const colors = ['#cf1016', '#eab308', '#22b982', '#3b82f6', '#a855f7'];
+  Array.from({ length: 28 }, () => {
+    const piece = document.createElement('span');
+    piece.style.left = `${Math.random() * 100}%`;
+    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.setProperty('--drift', `${Math.round(Math.random() * 140 - 70)}px`);
+    piece.style.animationDelay = `${Math.random() * 180}ms`;
+    confetti.appendChild(piece);
+  });
+  wheelArea.appendChild(confetti);
+  completionConfetti = confetti;
+  window.setTimeout(() => {
+    confetti.remove();
+    if (completionConfetti === confetti) completionConfetti = null;
+  }, 1400);
 }
 
 function renderOverview() {
