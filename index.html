@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=reference-wheel-v15" />
+  <link rel="stylesheet" href="styles.css?v=reference-wheel-v16" />
 </head>
 <body>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
@@ -65,6 +65,12 @@
         <label for="process-name">Welk proces?</label>
         <input id="process-name" name="process" type="text" maxlength="100" placeholder="Vul een proces in">
         <p id="process-status" class="process-status" role="status" aria-live="polite">Druk op Enter om het proces op te slaan.</p>
+      </form>
+      <form id="topic-search-form" class="topic-search-form" role="search">
+        <label for="topic-search">Zoek een thema</label>
+        <input id="topic-search" type="search" autocomplete="off" placeholder="Bijv. privacy of pesten" aria-controls="topic-search-results">
+        <p id="topic-search-status" class="topic-search-status" role="status" aria-live="polite">Zoek op naam, gebied of categorie.</p>
+        <ul id="topic-search-results" class="topic-search-results" hidden></ul>
       </form>
       <p id="completion-status" class="completion-status" role="status" aria-live="polite">Niet alles ingevuld</p>
       <div id="topic-progress" class="topic-progress" role="progressbar" aria-label="Ingevulde thema's" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0">
@@ -186,6 +192,6 @@
     <p class="version-note">Dit toont de bestanden van een commit, geen werkende preview. De live website terugzetten kan niet vanuit deze pagina; dat moet via GitHub en daarna opnieuw publiceren.</p>
   </aside>
 
-  <script src="app.js?v=reference-wheel-v20"></script>
+  <script src="app.js?v=reference-wheel-v21"></script>
 </body>
 </html>

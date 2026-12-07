@@ -404,6 +404,92 @@ function selectSurpriseTopic() {
 
 document.getElementById('surprise-topic').addEventListener('click', selectSurpriseTopic);
 
+const topicSearchForm = document.getElementById('topic-search-form');
+const topicSearchInput = document.getElementById('topic-search');
+const topicSearchStatus = document.getElementById('topic-search-status');
+const topicSearchResults = document.getElementById('topic-search-results');
+
+function normalizeSearchText(value) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function findMatchingTopics(query) {
+  const searchTerm = normalizeSearchText(query.trim());
+  if (!searchTerm) return [];
+  return topics
+    .map((topic, index) => ({
+      topic,
+      index,
+      searchableText: normalizeSearchText([
+        getTopicTitle(topic),
+        topic.area,
+        topic.about,
+        topic.includes,
+        topic.scope,
+        ...topic.categories
+      ].join(' '))
+    }))
+    .filter(result => result.searchableText.includes(searchTerm));
+}
+
+function openSearchedTopic(index) {
+  selectTopic(index);
+  topicSearchInput.value = '';
+  topicSearchResults.replaceChildren();
+  topicSearchResults.hidden = true;
+  topicSearchStatus.textContent = 'Zoek op naam, gebied of categorie.';
+}
+
+function renderTopicSearch() {
+  const matches = findMatchingTopics(topicSearchInput.value);
+  topicSearchResults.replaceChildren();
+  if (!topicSearchInput.value.trim()) {
+    topicSearchStatus.textContent = 'Zoek op naam, gebied of categorie.';
+    topicSearchResults.hidden = true;
+    return matches;
+  }
+  if (!matches.length) {
+    topicSearchStatus.textContent = 'Geen thema gevonden. Probeer een andere zoekterm.';
+    topicSearchResults.hidden = true;
+    return matches;
+  }
+
+  topicSearchStatus.textContent = `${matches.length} ${matches.length === 1 ? 'thema gevonden' : 'thema’s gevonden'}`;
+  topicSearchResults.hidden = false;
+  matches.forEach(({ topic, index }) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.className = 'topic-search-result';
+    button.type = 'button';
+    button.addEventListener('click', () => openSearchedTopic(index));
+
+    const title = document.createElement('span');
+    title.className = 'topic-search-result-title';
+    title.textContent = getTopicTitle(topic);
+    const area = document.createElement('span');
+    area.className = 'topic-search-result-area';
+    area.textContent = topic.area;
+    button.append(title, area);
+    item.appendChild(button);
+    topicSearchResults.appendChild(item);
+  });
+  return matches;
+}
+
+topicSearchInput.addEventListener('input', renderTopicSearch);
+topicSearchInput.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    topicSearchInput.value = '';
+    renderTopicSearch();
+  }
+});
+topicSearchForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const firstMatch = findMatchingTopics(topicSearchInput.value)[0];
+  if (firstMatch) openSearchedTopic(firstMatch.index);
+  else renderTopicSearch();
+});
+
 document.getElementById('sectors').setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
 document.getElementById('area-dividers').setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
 
