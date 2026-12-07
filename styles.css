@@ -1138,10 +1138,104 @@ body { animation: pageEnter .7s ease-out both; }
 .topic-area[data-area="research"] { background: #f4d2f3; }
 .topic-area[data-area="compliance"] { background: #d4f6f3; }
 
+.topic-answer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  border-radius: 999px;
+  padding: 5px 9px;
+  background: #f1f5f9;
+  color: #52636a;
+  font-size: 11px;
+  font-weight: 750;
+  vertical-align: middle;
+}
+
+.topic-answer-status::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
+  content: "";
+}
+
+.topic-answer-status[data-complete="true"] {
+  background: #e8f7ef;
+  color: #147d52;
+}
+
+.topic-answer-status[data-complete="true"]::before { background: #16a34a; }
+
 .topic-focus h2 {
   margin: 7px 0 8px;
   font-size: clamp(25px,3vw,38px);
   line-height: 1;
+}
+
+.topic-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+
+.topic-copy-button {
+  border: 1px solid #0f766e;
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: #effcf7;
+  color: #075e54;
+  font: 700 12px "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+  transition: background .16s ease, transform .16s ease;
+}
+
+.topic-copy-button:hover {
+  background: #d7f6e5;
+  transform: translateY(-1px);
+}
+
+.topic-copy-button:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.copy-topic-status { color: #147d52; font-size: 12px; font-weight: 700; }
+.copy-topic-status.is-error { color: #a20c13; }
+
+.topic-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.topic-navigation-button {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: #f8fafc;
+  color: var(--navy);
+  font: 700 12px "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease;
+}
+
+.topic-navigation-button:not(:disabled):hover {
+  border-color: #0f766e;
+  background: #effcf7;
+}
+
+.topic-navigation-button:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.topic-navigation-button:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
 }
 
 .topic-focus p {

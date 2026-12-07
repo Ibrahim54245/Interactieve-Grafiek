@@ -369,10 +369,24 @@ const topicIconPaths = [
 
 let activeTopicIndex = null;
 
+function updateTopicAnswerStatus() {
+  if (activeTopicIndex === null) return;
+  const marker = getMarkerForTopic(activeTopicIndex);
+  const status = document.getElementById('topic-answer-status');
+  status.dataset.complete = String(Boolean(marker));
+  status.textContent = marker
+    ? `Keuze: ${consequenceNames[marker.dataset.color]}`
+    : 'Nog geen keuze';
+}
+
 function selectTopic(index) {
   hideTooltip();
   recordTopicView(index);
   activeTopicIndex = index;
+  document.getElementById('previous-topic').disabled = index === 0;
+  document.getElementById('next-topic').disabled = index === topics.length - 1;
+  document.getElementById('copy-topic-status').textContent = '';
+  document.getElementById('copy-topic-status').classList.remove('is-error');
   document.querySelectorAll('.sector').forEach((sector, i) => {
     sector.classList.toggle('active', i === index);
   });
@@ -391,9 +405,45 @@ function selectTopic(index) {
     entry.textContent = category;
     return entry;
   }));
+  updateTopicAnswerStatus();
   focus.classList.add('is-open');
   focus.setAttribute('aria-hidden', 'false');
 }
+
+function navigateTopic(direction) {
+  if (activeTopicIndex === null) return;
+  const nextIndex = activeTopicIndex + direction;
+  if (nextIndex >= 0 && nextIndex < topics.length) selectTopic(nextIndex);
+}
+
+document.getElementById('previous-topic').addEventListener('click', () => navigateTopic(-1));
+document.getElementById('next-topic').addEventListener('click', () => navigateTopic(1));
+
+document.getElementById('copy-topic').addEventListener('click', async () => {
+  const status = document.getElementById('copy-topic-status');
+  const topic = topics[activeTopicIndex];
+  if (!topic) {
+    status.textContent = 'Selecteer eerst een thema om de samenvatting te kopiëren.';
+    status.classList.add('is-error');
+    return;
+  }
+  const summary = [
+    getTopicTitle(topic),
+    `Gebied: ${topic.area}`,
+    `Gaat over: ${topic.about}`,
+    `Omvat: ${topic.includes}`,
+    `Afbakening: ${topic.scope}`,
+    `Categorieën: ${topic.categories.join(', ')}`
+  ].join('\n\n');
+  status.classList.remove('is-error');
+  try {
+    await navigator.clipboard.writeText(summary);
+    status.textContent = 'Samenvatting gekopieerd.';
+  } catch (error) {
+    status.textContent = 'Kopiëren is niet gelukt. Controleer of klembordtoegang is toegestaan.';
+    status.classList.add('is-error');
+  }
+});
 
 function selectSurpriseTopic() {
   const otherTopics = topics.map((_, index) => index).filter(index => index !== activeTopicIndex);
@@ -1310,6 +1360,7 @@ function updateCompletionStatus() {
   const rows = getOverviewRows();
   const completedCount = rows.filter(row => row.color !== null).length;
   const complete = completedCount === topics.length;
+  updateTopicAnswerStatus();
   completionStatus.textContent = complete ? 'Alle velden ingevuld' : 'Niet alles ingevuld';
   completionStatus.dataset.complete = String(complete);
   topicProgress.setAttribute('aria-valuenow', String(completedCount));

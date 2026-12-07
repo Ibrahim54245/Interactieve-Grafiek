@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=reference-wheel-v16" />
+  <link rel="stylesheet" href="styles.css?v=reference-wheel-v19" />
 </head>
 <body>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
@@ -139,7 +139,16 @@
       <button id="close-topic" class="topic-close" type="button" aria-label="Onderwerp sluiten">×</button>
       <span id="topic-number" class="topic-number">01</span>
       <span id="topic-area" class="topic-area"></span>
+      <span id="topic-answer-status" class="topic-answer-status" data-complete="false">Nog geen keuze</span>
       <h2 id="topic-title">Onderwerp</h2>
+      <div class="topic-actions">
+        <button id="copy-topic" class="topic-copy-button" type="button">Kopieer samenvatting</button>
+        <span id="copy-topic-status" class="copy-topic-status" role="status" aria-live="polite"></span>
+      </div>
+      <nav class="topic-navigation" aria-label="Thema navigatie">
+        <button id="previous-topic" class="topic-navigation-button" type="button" disabled>← Vorig thema</button>
+        <button id="next-topic" class="topic-navigation-button" type="button" disabled>Volgend thema →</button>
+      </nav>
       <div class="topic-details">
         <section>
           <h3>Beschrijving</h3>
@@ -192,6 +201,6 @@
     <p class="version-note">Dit toont de bestanden van een commit, geen werkende preview. De live website terugzetten kan niet vanuit deze pagina; dat moet via GitHub en daarna opnieuw publiceren.</p>
   </aside>
 
-  <script src="app.js?v=reference-wheel-v21"></script>
+  <script src="app.js?v=reference-wheel-v24"></script>
 </body>
 </html>
