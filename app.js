@@ -367,9 +367,12 @@ const topicIconPaths = [
   'M4 3h16v18H4zM8 8l1.5 1.5L12 7M14 9h3M8 15l1.5 1.5L12 14M14 16h3'
 ];
 
+let activeTopicIndex = null;
+
 function selectTopic(index) {
   hideTooltip();
   recordTopicView(index);
+  activeTopicIndex = index;
   document.querySelectorAll('.sector').forEach((sector, i) => {
     sector.classList.toggle('active', i === index);
   });
@@ -391,6 +394,15 @@ function selectTopic(index) {
   focus.classList.add('is-open');
   focus.setAttribute('aria-hidden', 'false');
 }
+
+function selectSurpriseTopic() {
+  const otherTopics = topics.map((_, index) => index).filter(index => index !== activeTopicIndex);
+  const unexploredTopics = otherTopics.filter(index => (activeUser?.stats.topicViews[index] ?? 0) === 0);
+  const choices = unexploredTopics.length ? unexploredTopics : otherTopics;
+  selectTopic(choices[Math.floor(Math.random() * choices.length)]);
+}
+
+document.getElementById('surprise-topic').addEventListener('click', selectSurpriseTopic);
 
 document.getElementById('sectors').setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
 document.getElementById('area-dividers').setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);

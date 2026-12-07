@@ -571,6 +571,19 @@ body.is-authenticated .shell { visibility: visible; }
   margin-top: 12px;
 }
 
+.surprise-button {
+  width: 100%;
+  margin-top: 10px;
+  border-color: #065f46;
+  background: linear-gradient(135deg, #047857, #0f766e);
+  box-shadow: 0 4px 10px rgba(4,120,87,.2);
+}
+
+.surprise-button:hover {
+  background: linear-gradient(135deg, #065f46, #115e59);
+  box-shadow: 0 7px 14px rgba(4,95,70,.28);
+}
+
 /* Centrumgebied dat de interactieve cirkelgrafiek bevat. */
 .wheel-area {
   position: relative;
