@@ -881,8 +881,8 @@ svg {
 }
 
 .spoke {
-  stroke: var(--wheel-line);
-  stroke-width: 1.2;
+  stroke: #000;
+  stroke-width: 1.6;
   pointer-events: none;
 }
 
@@ -927,14 +927,14 @@ svg {
 
 .center-ring {
   fill: #fffdf7;
-  stroke: #fff;
-  stroke-width: 2;
+  stroke: #000;
+  stroke-width: 2.5;
 }
 
 .center-ring-inner {
   fill: var(--wheel-sand);
-  stroke: var(--wheel-line);
-  stroke-width: 1.3;
+  stroke: #000;
+  stroke-width: 2;
 }
 
 .legend {
@@ -1409,7 +1409,6 @@ body { animation: pageEnter .7s ease-out both; }
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
-  .legend .panel-heading { grid-column: 1 / -1; margin-bottom: 0; }
   .legend-item { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; white-space: normal; }
   .legend-item > .consequence-swatch { width: 20px; height: 20px; }
   .topic-focus { width: min(760px, 94vw); }
@@ -1425,7 +1424,6 @@ body { animation: pageEnter .7s ease-out both; }
   .process-panel, .legend { padding: 14px; }
   .wheel-area { height: min(105vw, 480px); min-height: 300px; }
   .legend { grid-template-columns: 1fr; }
-  .legend .panel-heading { grid-column: auto; }
   .legend-item { grid-template-columns: 36px minmax(0, 1fr); }
   .legend-item > .consequence-swatch { width: 20px; height: 20px; }
   .stats-panel { top: 8px; right: 8px; width: calc(100vw - 16px); padding: 22px 16px; }

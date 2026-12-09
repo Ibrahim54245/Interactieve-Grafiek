@@ -1165,9 +1165,6 @@ async function createGraphImageBlob() {
   context.moveTo(panelX + 32, panelY + 1145);
   context.lineTo(panelX + panelWidth - 32, panelY + 1145);
   context.stroke();
-  context.fillStyle = '#64748b';
-  context.font = '800 27px "Segoe UI", Arial, sans-serif';
-  context.fillText('GEVOLGIMPACT', panelX + 40, panelY + 1190);
   const legendItems = [
     { color: '#22b982', label: 'Nauwelijks of geen gevolg' },
     { color: '#eab308', label: 'Gemiddeld gevolg' },
@@ -1175,7 +1172,7 @@ async function createGraphImageBlob() {
   ];
   context.font = '600 23px "Segoe UI", Arial, sans-serif';
   legendItems.forEach((item, index) => {
-    const y = panelY + 1230 + index * 52;
+    const y = panelY + 1190 + index * 52;
     context.beginPath();
     context.arc(panelX + 54, y, 13, 0, Math.PI * 2);
     context.fillStyle = item.color;
