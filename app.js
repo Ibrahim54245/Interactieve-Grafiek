@@ -1182,12 +1182,27 @@ window.addEventListener('beforeunload', saveMarkerPositions);
 
 // Verberg het laadscherm automatisch zodra de laadanimatie is afgerond.
 const startScreen = document.getElementById('start-screen');
+const guideDialog = document.getElementById('guide-dialog');
+
+function openGuide() {
+  if (!guideDialog.open) guideDialog.showModal();
+}
+
+document.getElementById('guide-toggle').addEventListener('click', openGuide);
+document.getElementById('guide-close').addEventListener('click', () => guideDialog.close());
+document.getElementById('guide-done').addEventListener('click', () => guideDialog.close());
 
 function leaveStartScreen() {
-  if (!document.body.contains(startScreen)) return;
+  if (!document.body.contains(startScreen)) {
+    openGuide();
+    return;
+  }
   startScreen.classList.add('is-hidden');
   document.querySelector('.shell').setAttribute('aria-live', 'polite');
-  setTimeout(() => startScreen.remove(), 450);
+  setTimeout(() => {
+    startScreen.remove();
+    openGuide();
+  }, 450);
 }
 
 setTimeout(leaveStartScreen, 2900);
@@ -1195,6 +1210,7 @@ setTimeout(leaveStartScreen, 2900);
 startScreen.addEventListener('transitionend', event => {
   if (event.propertyName === 'opacity' && startScreen.classList.contains('is-hidden')) {
     startScreen.remove();
+    openGuide();
   }
 });
 

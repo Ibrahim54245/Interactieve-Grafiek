@@ -95,6 +95,110 @@ body {
   box-shadow: 0 7px 14px rgba(145,30,20,.28);
 }
 
+.guide-dialog {
+  position: relative;
+  width: min(680px, calc(100vw - 32px));
+  max-height: min(86vh, 760px);
+  overflow-y: auto;
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--navy);
+  background: #fff;
+  box-shadow: 0 24px 80px rgba(15,35,55,.24);
+}
+
+.guide-dialog::backdrop {
+  background: rgba(9,43,58,.48);
+  backdrop-filter: blur(2px);
+}
+
+.guide-kicker {
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+
+.guide-dialog h2 {
+  margin: 8px 40px 6px 0;
+  font-size: clamp(24px, 4vw, 32px);
+}
+
+.guide-intro {
+  margin: 0;
+  color: #52636a;
+  line-height: 1.5;
+}
+
+.guide-steps {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: guide-step;
+}
+
+.guide-steps li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 10px;
+  padding: 11px;
+  border: 1px solid #e8edf3;
+  border-radius: 12px;
+  background: #f8fafc;
+  counter-increment: guide-step;
+}
+
+.guide-steps li::before {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #d7f6e5;
+  color: #147d52;
+  content: counter(guide-step);
+  font-weight: 900;
+}
+
+.guide-steps strong,
+.guide-steps span {
+  grid-column: 2;
+}
+
+.guide-steps strong {
+  margin-bottom: 2px;
+}
+
+.guide-steps span {
+  color: #52636a;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.guide-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.guide-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--navy);
+  border-radius: 50%;
+  background: white;
+  color: var(--navy);
+  font-size: 24px;
+  cursor: pointer;
+}
+
 .stats-panel {
   position: fixed;
   top: 18px;
@@ -527,7 +631,8 @@ svg {
 .legend-source:focus-visible,
 .reset-button:focus-visible,
 .topic-close:focus-visible,
-.stats-close:focus-visible {
+.stats-close:focus-visible,
+.guide-close:focus-visible {
   outline: 3px solid #f59e0b;
   outline-offset: 3px;
 }

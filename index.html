@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=reference-wheel-v27" />
+  <link rel="stylesheet" href="styles.css?v=reference-wheel-v28" />
 </head>
 <body>
   <!-- Laadscherm dat automatisch verdwijnt zodra de grafiek klaar is. -->
@@ -24,6 +24,7 @@
     <div id="account-bar" class="account-bar">
       <button id="export-pdf" class="account-button export-button" type="button">Exporteer als PDF</button>
       <span id="export-status" class="export-status" role="status" aria-live="polite"></span>
+      <button id="guide-toggle" class="account-button" type="button">Handleiding</button>
     </div>
     <div id="consequence-tooltip" class="consequence-tooltip" role="tooltip" aria-hidden="true"></div>
 
@@ -128,6 +129,38 @@
     </section>
   </main>
 
-  <script src="app.js?v=reference-wheel-v33"></script>
+  <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-title" aria-describedby="guide-intro">
+    <button id="guide-close" class="guide-close" type="button" aria-label="Handleiding sluiten">×</button>
+    <span class="guide-kicker">SNELLE HANDLEIDING</span>
+    <h2 id="guide-title">Hoe werkt de grafiek?</h2>
+    <p id="guide-intro">Zo leg je per onderwerp het gevolg en de kans vast.</p>
+    <ol class="guide-steps">
+      <li>
+        <strong>Vul eventueel een proces in</strong>
+        <span>Typ links een procesnaam en druk op Enter om deze in je browser op te slaan.</span>
+      </li>
+      <li>
+        <strong>Bekijk een onderwerp</strong>
+        <span>Klik op een segment van de cirkel om de uitleg en veiligheidscategorieën te openen.</span>
+      </li>
+      <li>
+        <strong>Kies het gevolg</strong>
+        <span>Sleep een groene, gele of rode stip uit de legenda naar het onderwerp. De kleuren staan voor nauwelijks/geen, gemiddeld of groot gevolg.</span>
+      </li>
+      <li>
+        <strong>Geef de kans aan</strong>
+        <span>De afstand tot het middelpunt bepaalt hoe vaak iets voorkomt: dichterbij is zelden, de middelste ring soms en de buitenste ring vaak.</span>
+      </li>
+      <li>
+        <strong>Rond af en exporteer</strong>
+        <span>Je kunt één stip per onderwerp plaatsen. Als alle 11 onderwerpen ingevuld zijn, verschijnt het overzicht. Met “Exporteer als PDF” download je de grafiek.</span>
+      </li>
+    </ol>
+    <div class="guide-actions">
+      <button id="guide-done" class="account-button" type="button">Begrepen</button>
+    </div>
+  </dialog>
+
+  <script src="app.js?v=reference-wheel-v34"></script>
 </body>
 </html>
