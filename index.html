@@ -5,37 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=reference-wheel-v25" />
+  <link rel="stylesheet" href="styles.css?v=reference-wheel-v26" />
 </head>
 <body>
-  <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
-    <div class="auth-card">
-      <span class="auth-kicker">INTERACTIEVE GRAFIEK</span>
-      <h1 id="auth-title">Welkom</h1>
-      <p class="auth-intro">Meld je aan om je voortgang en speeltijd bij te houden.</p>
-      <div class="auth-switch" role="tablist" aria-label="Accountactie">
-        <button id="login-tab" class="active" type="button" role="tab" aria-selected="true">Inloggen</button>
-        <button id="signup-tab" type="button" role="tab" aria-selected="false">Account maken</button>
-      </div>
-      <form id="login-form" class="auth-form">
-        <label for="login-email">E-mailadres</label>
-        <input id="login-email" name="email" type="email" autocomplete="username" required>
-        <label for="login-password">Wachtwoord</label>
-        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-        <button class="auth-submit" type="submit">Inloggen</button>
-      </form>
-      <form id="signup-form" class="auth-form" hidden>
-        <label for="signup-email">E-mailadres</label>
-        <input id="signup-email" name="email" type="email" autocomplete="username" required>
-        <label for="signup-password">Wachtwoord (minimaal 8 tekens)</label>
-        <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
-        <button class="auth-submit" type="submit">Account maken</button>
-      </form>
-      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
-      <p class="auth-disclaimer">Demo-account: gegevens worden alleen in deze browser opgeslagen. Geen echte beveiligde accounts of synchronisatie tussen apparaten.</p>
-    </div>
-  </section>
-
   <!-- Laadscherm dat automatisch verdwijnt zodra de grafiek klaar is. -->
   <div id="start-screen" class="start-screen" role="status" aria-label="Grafiek wordt geladen">
     <div class="start-card">
@@ -52,9 +24,6 @@
     <div id="account-bar" class="account-bar">
       <button id="export-pdf" class="account-button export-button" type="button">Exporteer als PDF</button>
       <span id="export-status" class="export-status" role="status" aria-live="polite"></span>
-      <span id="account-name" class="account-name"></span>
-      <button id="version-toggle" class="account-button" type="button" aria-expanded="false">Versiebeheer</button>
-      <button id="logout-button" class="account-button account-logout" type="button">Uitloggen</button>
     </div>
     <div id="consequence-tooltip" class="consequence-tooltip" role="tooltip" aria-hidden="true"></div>
 
@@ -158,52 +127,6 @@
     </section>
   </main>
 
-  <aside id="version-panel" class="stats-panel version-panel" aria-labelledby="version-title" hidden>
-    <button id="version-close" class="stats-close" type="button" aria-label="Versiebeheer sluiten">×</button>
-    <span class="stats-kicker">VERSIES & OPDRACHTEN</span>
-    <h2 id="version-title">Versiebeheer</h2>
-    <p class="version-description">Leg de opdracht vast en bewaar een duidelijke versie van de eisen.</p>
-
-    <form id="version-request-form" class="version-request-form">
-      <label for="request-project">Proces of product</label>
-      <input id="request-project" name="project" type="text" maxlength="100" required>
-      <label for="request-client">Klant / opdrachtgever</label>
-      <input id="request-client" name="client" type="text" maxlength="100" required>
-      <label for="request-content">Eisen aan inhoud</label>
-      <textarea id="request-content" name="content" rows="3" maxlength="500" placeholder="Welke informatie, teksten of resultaten moeten worden verwerkt?"></textarea>
-      <label for="request-design">Eisen aan vorm en ontwerp</label>
-      <textarea id="request-design" name="design" rows="3" maxlength="500" placeholder="Kleur, huisstijl, layout, lettertype, responsief gedrag..."></textarea>
-      <label for="request-interaction">Eisen aan interactie</label>
-      <textarea id="request-interaction" name="interaction" rows="3" maxlength="500" placeholder="Welke acties, filters, knoppen of animaties zijn nodig?"></textarea>
-      <label for="request-technical">Technische eisen</label>
-      <textarea id="request-technical" name="technical" rows="3" maxlength="500" placeholder="Platforms, toegankelijkheid, performance, integraties..."></textarea>
-      <label for="request-delivery">Eisen aan oplevering</label>
-      <textarea id="request-delivery" name="delivery" rows="3" maxlength="500" placeholder="Deadline, documentatie, testen, bronbestanden..."></textarea>
-      <label for="request-change-summary">Wat is in deze versie veranderd?</label>
-      <textarea id="request-change-summary" name="changeSummary" rows="2" maxlength="500" placeholder="Korte uitleg voor jezelf en de klant"></textarea>
-      <label for="request-notes">Extra wensen of afbakeningen</label>
-      <textarea id="request-notes" name="notes" rows="3" maxlength="800"></textarea>
-      <button class="version-save-button" type="submit">Opdracht & versie opslaan</button>
-    </form>
-    <p id="version-request-status" class="version-request-status" role="status" aria-live="polite"></p>
-    <h3>Opgeslagen opdrachten</h3>
-    <ol id="request-list" class="request-list"></ol>
-
-    <h3>GitHub-versies</h3>
-    <p id="version-status" class="version-status" role="status" aria-live="polite"></p>
-    <ol id="version-list" class="version-list"></ol>
-    <p class="version-note">De GitHub-versies tonen eerdere websitebestanden. Opgeslagen opdrachten staan alleen in deze browser.</p>
-  </aside>
-
-  <section id="client-version-view" class="client-version-view" role="dialog" aria-modal="true" aria-labelledby="client-version-title" hidden>
-    <button id="client-version-close" class="stats-close" type="button" aria-label="Klantweergave sluiten">×</button>
-    <span class="stats-kicker">KLANTWEERGAVE</span>
-    <h2 id="client-version-title"></h2>
-    <p id="client-version-meta" class="client-version-meta"></p>
-    <div id="client-version-categories" class="client-version-categories"></div>
-    <div id="client-version-change" class="client-version-change"></div>
-  </section>
-
-  <script src="app.js?v=reference-wheel-v31"></script>
+  <script src="app.js?v=reference-wheel-v32"></script>
 </body>
 </html>

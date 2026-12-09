@@ -98,207 +98,6 @@ const topics = [
   }
 ];
 
-const accountStorageKey = 'interactieve-grafiek-demo-accounts';
-const rememberedAccountKey = 'interactieve-grafiek-demo-session';
-const passwordIterations = 150000;
-let demoUsers = {};
-let activeUser = null;
-let authStorageError = '';
-let trackingSince = null;
-
-function createDefaultStats() {
-  return {
-    playTimeMs: 0,
-    sessions: 0,
-    topicOpens: 0,
-    topicViews: Array(topics.length).fill(0),
-    topicConsequences: Array.from({ length: topics.length }, () => ({ red: 0, orange: 0, green: 0 })),
-    markersPlaced: 0,
-    resets: 0,
-    consequences: { red: 0, orange: 0, green: 0 }
-  };
-}
-
-function normalizeStats(savedStats = {}) {
-  const defaults = createDefaultStats();
-  const savedStatsWithoutRoles = { ...savedStats };
-  delete savedStatsWithoutRoles.topicRoles;
-  const numberOrZero = value => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : 0;
-  return {
-    ...defaults,
-    ...savedStatsWithoutRoles,
-    playTimeMs: numberOrZero(savedStats.playTimeMs),
-    sessions: numberOrZero(savedStats.sessions),
-    topicOpens: numberOrZero(savedStats.topicOpens),
-    markersPlaced: numberOrZero(savedStats.markersPlaced),
-    resets: numberOrZero(savedStats.resets),
-    topicViews: defaults.topicViews.map((_, index) => numberOrZero(savedStats.topicViews?.[index])),
-    topicConsequences: defaults.topicConsequences.map((_, index) => ({
-      red: numberOrZero(savedStats.topicConsequences?.[index]?.red),
-      orange: numberOrZero(savedStats.topicConsequences?.[index]?.orange),
-      green: numberOrZero(savedStats.topicConsequences?.[index]?.green)
-    })),
-    consequences: {
-      red: numberOrZero(savedStats.consequences?.red),
-      orange: numberOrZero(savedStats.consequences?.orange),
-      green: numberOrZero(savedStats.consequences?.green)
-    }
-  };
-}
-
-try {
-  const savedUsers = JSON.parse(localStorage.getItem(accountStorageKey) || '{}');
-  if (!savedUsers || typeof savedUsers !== 'object' || Array.isArray(savedUsers)) {
-    throw new Error('Ongeldige accountgegevens');
-  }
-  demoUsers = savedUsers;
-  const rememberedEmail = localStorage.getItem(rememberedAccountKey);
-  if (rememberedEmail && demoUsers[rememberedEmail]?.passwordHash && demoUsers[rememberedEmail]?.salt) {
-    activeUser = demoUsers[rememberedEmail];
-    activeUser.stats = normalizeStats(activeUser.stats);
-    activeUser.stats.sessions++;
-  }
-} catch (error) {
-  activeUser = null;
-  authStorageError = 'Lokale accountgegevens konden niet worden gelezen. Wis de sitegegevens van deze pagina om opnieuw te beginnen.';
-}
-
-function showAccountMessage(message) {
-  ['auth-message', 'stats-message'].forEach(id => {
-    const element = document.getElementById(id);
-    if (element) element.textContent = message;
-  });
-}
-
-function saveDemoUsers() {
-  if (authStorageError) {
-    showAccountMessage(authStorageError);
-    return false;
-  }
-
-  try {
-    localStorage.setItem(accountStorageKey, JSON.stringify(demoUsers));
-    return true;
-  } catch (error) {
-    showAccountMessage('Opslaan is mislukt. Controleer of browseropslag beschikbaar is.');
-    return false;
-  }
-}
-
-function passwordToHex(bytes) {
-  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
-}
-
-async function hashPassword(password, saltHex) {
-  const salt = Uint8Array.from(saltHex.match(/.{2}/g), byte => parseInt(byte, 16));
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-  const hash = await crypto.subtle.deriveBits({
-    name: 'PBKDF2',
-    salt,
-    iterations: passwordIterations,
-    hash: 'SHA-256'
-  }, key, 256);
-  return passwordToHex(hash);
-}
-
-function hashesMatch(first, second) {
-  if (first.length !== second.length) return false;
-  let difference = 0;
-  for (let index = 0; index < first.length; index++) {
-    difference |= first.charCodeAt(index) ^ second.charCodeAt(index);
-  }
-  return difference === 0;
-}
-
-const authScreen = document.getElementById('auth-screen');
-const loginForm = document.getElementById('login-form');
-const signupForm = document.getElementById('signup-form');
-const loginTab = document.getElementById('login-tab');
-const signupTab = document.getElementById('signup-tab');
-const authTitle = document.getElementById('auth-title');
-const authMessage = document.getElementById('auth-message');
-
-function setAuthMode(mode) {
-  const isSignup = mode === 'signup';
-  loginForm.hidden = isSignup;
-  signupForm.hidden = !isSignup;
-  loginTab.classList.toggle('active', !isSignup);
-  signupTab.classList.toggle('active', isSignup);
-  loginTab.setAttribute('aria-selected', String(!isSignup));
-  signupTab.setAttribute('aria-selected', String(isSignup));
-  authTitle.textContent = isSignup ? 'Account maken' : 'Welkom';
-  authMessage.textContent = authStorageError;
-}
-
-loginTab.addEventListener('click', () => setAuthMode('login'));
-signupTab.addEventListener('click', () => setAuthMode('signup'));
-
-loginForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  const email = loginForm.elements.email.value.trim().toLowerCase();
-  const password = loginForm.elements.password.value;
-  const user = demoUsers[email];
-  if (!user || !user.salt || !user.passwordHash) {
-    authMessage.textContent = 'E-mailadres of wachtwoord is onjuist.';
-    return;
-  }
-
-  try {
-    const hash = await hashPassword(password, user.salt);
-    if (!hashesMatch(hash, user.passwordHash)) {
-      authMessage.textContent = 'E-mailadres of wachtwoord is onjuist.';
-      return;
-    }
-    localStorage.setItem(rememberedAccountKey, email);
-    window.location.reload();
-  } catch (error) {
-    authMessage.textContent = 'Inloggen is niet gelukt. Controleer of browseropslag en Web Crypto beschikbaar zijn.';
-  }
-});
-
-signupForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  const email = signupForm.elements.email.value.trim().toLowerCase();
-  const password = signupForm.elements.password.value;
-  if (password.length < 8) {
-    authMessage.textContent = 'Kies een wachtwoord van minimaal 8 tekens.';
-    return;
-  }
-  if (demoUsers[email]) {
-    authMessage.textContent = 'Voor dit e-mailadres bestaat al een account. Log in.';
-    return;
-  }
-
-  try {
-    const saltBytes = crypto.getRandomValues(new Uint8Array(16));
-    const salt = passwordToHex(saltBytes);
-    const passwordHash = await hashPassword(password, salt);
-    demoUsers[email] = {
-      email,
-      salt,
-      passwordHash,
-      createdAt: new Date().toISOString(),
-      stats: createDefaultStats()
-    };
-    if (!saveDemoUsers()) return;
-    localStorage.setItem(rememberedAccountKey, email);
-    window.location.reload();
-  } catch (error) {
-    authMessage.textContent = 'Account maken is niet gelukt. Controleer of browseropslag en Web Crypto beschikbaar zijn.';
-  }
-});
-
-if (activeUser) {
-  document.body.classList.add('is-authenticated');
-  authScreen.hidden = true;
-  trackingSince = document.visibilityState === 'visible' ? Date.now() : null;
-  saveDemoUsers();
-} else {
-  authScreen.hidden = false;
-  document.body.classList.remove('is-authenticated');
-  if (authStorageError) authMessage.textContent = authStorageError;
-}
-
 const legacyDefaultMarkerData = [
   [2, -40, 'green'], [2, -16, 'red'], [3, -8, 'green'], [4, 25, 'green'],
   [5, 57, 'red'], [6, 62, 'orange'], [7, 82, 'green'], [7, 116, 'red'],
@@ -315,8 +114,6 @@ const roleBands = [
   { role: 'beperkt', innerRadius: 182, outerRadius: 252 },
   { role: 'belangrijk', innerRadius: 252, outerRadius: 322 }
 ];
-const topicConsequences = activeUser?.stats.topicConsequences ||
-  Array.from({ length: topics.length }, () => ({ red: 0, orange: 0, green: 0 }));
 const markerElements = [];
 let markersCleared = false;
 
@@ -381,7 +178,6 @@ function updateTopicAnswerStatus() {
 
 function selectTopic(index) {
   hideTooltip();
-  recordTopicView(index);
   activeTopicIndex = index;
   document.getElementById('previous-topic').disabled = index === 0;
   document.getElementById('next-topic').disabled = index === topics.length - 1;
@@ -619,29 +415,13 @@ const topicProgressLabel = document.getElementById('topic-progress-label');
 const overviewButton = document.getElementById('overview-button');
 const overviewPanel = document.getElementById('overview-panel');
 const markerStorageKey = 'interactieve-grafiek-marker-posities';
-let versionHistoryLoaded = false;
-let versionHistoryLoading = false;
 let previousCompletionCount = null;
 let completionSnowflakes = null;
 markerGroup.setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
 
-function recordTopicView(topicIndex) {
-  if (!activeUser) return;
-  activeUser.stats.topicOpens++;
-  activeUser.stats.topicViews[topicIndex]++;
-  saveDemoUsers();
-}
-
-function recordMarkerPlacement(color, topicIndex = null) {
-  if (!Object.hasOwn(consequenceNames, color)) return;
-  if (topicIndex !== null && topicConsequences[topicIndex]) {
-    topicConsequences[topicIndex][color]++;
-  }
-  if (!activeUser) return;
-  activeUser.stats.topicConsequences = topicConsequences;
-  activeUser.stats.markersPlaced++;
-  activeUser.stats.consequences[color]++;
-  saveDemoUsers();
+function showAppMessage(message) {
+  processStatus.textContent = message;
+  processStatus.dataset.state = 'error';
 }
 
 function getConsequencesForTopic(topicIndex) {
@@ -657,281 +437,27 @@ function getConsequencesForTopic(topicIndex) {
 }
 
 function hasChoices() {
-  return markerElements.length > 0 ||
-    topicConsequences.some(counts => Object.values(counts).some(count => count > 0));
+  return markerElements.length > 0;
 }
 
-function commitPlayTime() {
-  if (!activeUser || trackingSince === null || document.visibilityState !== 'visible') return;
-  const now = Date.now();
-  const elapsed = Math.max(0, now - trackingSince);
-  trackingSince = now;
-  if (!elapsed) return;
-  activeUser.stats.playTimeMs += elapsed;
-  saveDemoUsers();
-}
-
-const versionRequestStorageKey = 'interactieve-grafiek-version-requests';
-
-function loadVersionRequests() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(versionRequestStorageKey) || '[]');
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-}
-
-function renderVersionRequests() {
-  const list = document.getElementById('request-list');
-  list.replaceChildren();
-  const requests = loadVersionRequests();
-  if (requests.length === 0) {
-    const empty = document.createElement('li');
-    empty.className = 'request-item';
-    empty.textContent = 'Nog geen opdrachten opgeslagen.';
-    list.appendChild(empty);
-    return;
-  }
-  requests.forEach(request => {
-    const item = document.createElement('li');
-    item.className = 'request-item';
-    const title = document.createElement('strong');
-    title.textContent = `Versie ${request.version ?? 1} · ${request.project} · ${request.client}`;
-    const date = document.createElement('span');
-    date.className = 'request-item-date';
-    date.textContent = request.savedAt
-      ? new Date(request.savedAt).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' })
-      : '';
-    item.append(title, date);
-
-    const categoryFields = [
-      ['Inhoud', 'content'],
-      ['Vorm & ontwerp', 'design'],
-      ['Interactie', 'interaction'],
-      ['Technisch', 'technical'],
-      ['Oplevering', 'delivery']
-    ];
-    const categories = document.createElement('div');
-    categories.className = 'request-categories';
-    categoryFields.forEach(([label, key]) => {
-      if (!request[key]) return;
-      const category = document.createElement('section');
-      category.className = 'request-category';
-      const heading = document.createElement('h4');
-      heading.textContent = label;
-      const text = document.createElement('p');
-      text.textContent = request[key];
-      category.append(heading, text);
-      categories.appendChild(category);
-    });
-    if (categories.children.length) item.appendChild(categories);
-
-    if (request.changeSummary) {
-      const change = document.createElement('p');
-      change.className = 'request-change';
-      change.textContent = `Wijziging: ${request.changeSummary}`;
-      item.append(change);
+const processStorageKey = 'interactieve-grafiek-process-name';
+let savedProcessName = '';
+try {
+  savedProcessName = localStorage.getItem(processStorageKey) || '';
+  if (!savedProcessName) {
+    const rememberedEmail = localStorage.getItem('interactieve-grafiek-demo-session');
+    const savedAccounts = JSON.parse(localStorage.getItem('interactieve-grafiek-demo-accounts') || '{}');
+    const legacyProcessName = savedAccounts?.[rememberedEmail]?.processName;
+    if (typeof legacyProcessName === 'string') {
+      savedProcessName = legacyProcessName;
+      localStorage.setItem(processStorageKey, savedProcessName);
     }
-    if (request.notes) {
-      const notes = document.createElement('p');
-      notes.textContent = `Afbakening: ${request.notes}`;
-      item.append(notes);
-    }
-
-    if (request.changes?.length) {
-      const changes = document.createElement('ul');
-      changes.className = 'request-diff';
-      request.changes.forEach(changeText => {
-        const change = document.createElement('li');
-        change.textContent = changeText;
-        changes.appendChild(change);
-      });
-      item.append(changes);
-    }
-
-    const clientViewButton = document.createElement('button');
-    clientViewButton.type = 'button';
-    clientViewButton.className = 'request-client-button';
-    clientViewButton.textContent = 'Bekijk als klant';
-    clientViewButton.addEventListener('click', () => showClientVersion(request));
-    item.append(clientViewButton);
-    list.appendChild(item);
-  });
-}
-
-function saveVersionRequest(form) {
-  const data = new FormData(form);
-  const request = {
-    project: String(data.get('project') || '').trim(),
-    client: String(data.get('client') || '').trim(),
-    content: String(data.get('content') || '').trim(),
-    design: String(data.get('design') || '').trim(),
-    interaction: String(data.get('interaction') || '').trim(),
-    technical: String(data.get('technical') || '').trim(),
-    delivery: String(data.get('delivery') || '').trim(),
-    changeSummary: String(data.get('changeSummary') || '').trim(),
-    notes: String(data.get('notes') || '').trim(),
-    savedAt: new Date().toISOString()
-  };
-  const hasRequirements = ['content', 'design', 'interaction', 'technical', 'delivery']
-    .some(key => request[key]);
-  if (!request.project || !request.client || !hasRequirements) return false;
-  const requests = loadVersionRequests();
-  const previous = requests.find(saved =>
-    saved.project?.trim() === request.project &&
-    saved.client?.trim() === request.client
-  );
-  const labels = {
-    content: 'Inhoud',
-    design: 'Vorm en ontwerp',
-    interaction: 'Interactie',
-    technical: 'Technische eisen',
-    delivery: 'Oplevering',
-    notes: 'Afbakening'
-  };
-  request.version = (previous?.version ?? 0) + 1;
-  request.changes = [];
-  Object.entries(labels).forEach(([key, label]) => {
-    const before = previous?.[key]?.trim() || '';
-    const after = request[key].trim();
-    if (!before && after) request.changes.push(`${label} toegevoegd`);
-    else if (before && !after) request.changes.push(`${label} verwijderd`);
-    else if (before !== after) request.changes.push(`${label} gewijzigd`);
-  });
-  if (request.changeSummary) request.changes.unshift(`Samenvatting: ${request.changeSummary}`);
-  requests.unshift(request);
-  try {
-    localStorage.setItem(versionRequestStorageKey, JSON.stringify(requests.slice(0, 50)));
-    return true;
-  } catch {
-    return false;
   }
+} catch (error) {
+  processStatus.textContent = 'Opgeslagen proces kon niet worden gelezen.';
+  processStatus.dataset.state = 'error';
 }
-
-function showClientVersion(request) {
-  const view = document.getElementById('client-version-view');
-  document.getElementById('client-version-title').textContent =
-    `${request.project} · Versie ${request.version ?? 1}`;
-  document.getElementById('client-version-meta').textContent =
-    `Opdrachtgever: ${request.client} · ${request.savedAt
-      ? new Date(request.savedAt).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' })
-      : 'Datum onbekend'}`;
-
-  const categories = document.getElementById('client-version-categories');
-  categories.replaceChildren();
-  [
-    ['Inhoud', 'content'],
-    ['Vorm & ontwerp', 'design'],
-    ['Interactie', 'interaction'],
-    ['Technische eisen', 'technical'],
-    ['Oplevering', 'delivery']
-  ].forEach(([label, key]) => {
-    if (!request[key]) return;
-    const card = document.createElement('section');
-    card.className = 'client-version-category';
-    const heading = document.createElement('h4');
-    heading.textContent = label;
-    const text = document.createElement('p');
-    text.textContent = request[key];
-    card.append(heading, text);
-    categories.appendChild(card);
-  });
-
-  const change = document.getElementById('client-version-change');
-  change.textContent = request.changeSummary
-    ? `Wat is gewijzigd: ${request.changeSummary}`
-    : request.notes
-      ? `Afbakening: ${request.notes}`
-      : 'Dit is de eerste opgeslagen versie van de eisen.';
-  view.hidden = false;
-  document.getElementById('client-version-close').focus();
-}
-
-async function loadVersionHistory() {
-  if (versionHistoryLoaded || versionHistoryLoading) return;
-  versionHistoryLoading = true;
-  const status = document.getElementById('version-status');
-  const list = document.getElementById('version-list');
-  status.classList.remove('is-error');
-  status.textContent = 'Commits laden...';
-  list.replaceChildren();
-
-  const commits = [];
-  let page = 1;
-  try {
-    while (true) {
-      const response = await fetch(
-        `https://api.github.com/repos/Ibrahim54245/Interactieve-Grafiek/commits?per_page=100&page=${page}`,
-        { headers: { Accept: 'application/vnd.github+json' } }
-      );
-      if (!response.ok) {
-        if (response.status === 403) throw new Error('GitHub heeft het aantal verzoeken tijdelijk beperkt. Probeer het later opnieuw.');
-        if (response.status === 404) throw new Error('De GitHub-repository met versiegeschiedenis is niet gevonden.');
-        throw new Error(`GitHub gaf een foutmelding (HTTP ${response.status}).`);
-      }
-
-      const pageCommits = await response.json();
-      if (!Array.isArray(pageCommits) || pageCommits.some(commit =>
-        !/^[a-f0-9]{40}$/i.test(commit?.sha || '') ||
-        typeof commit?.commit?.message !== 'string' ||
-        typeof commit?.commit?.committer?.date !== 'string'
-      )) {
-        throw new Error('GitHub stuurde versiegegevens in een ongeldig formaat.');
-      }
-      commits.push(...pageCommits);
-      if (pageCommits.length < 100) break;
-      page++;
-    }
-
-    commits.forEach(commit => {
-      const item = document.createElement('li');
-      item.className = 'version-item';
-
-      const title = document.createElement('span');
-      title.className = 'version-item-title';
-      title.textContent = commit.commit.message.split(/\r?\n/, 1)[0] || 'Commit zonder omschrijving';
-
-      const date = new Date(commit.commit.committer.date);
-      if (Number.isNaN(date.getTime())) throw new Error('GitHub stuurde een ongeldige commitdatum.');
-      const metadata = document.createElement('span');
-      metadata.className = 'version-item-meta';
-      metadata.textContent = `${commit.sha.slice(0, 7)} · ${date.toLocaleString('nl-NL', {
-        dateStyle: 'medium',
-        timeStyle: 'short'
-      })}`;
-
-      const links = document.createElement('div');
-      links.className = 'version-item-links';
-      const filesLink = document.createElement('a');
-      filesLink.href = `https://github.com/Ibrahim54245/Interactieve-Grafiek/tree/${commit.sha}`;
-      filesLink.target = '_blank';
-      filesLink.rel = 'noopener noreferrer';
-      filesLink.textContent = 'Bestanden bekijken';
-      const commitLink = document.createElement('a');
-      commitLink.href = `https://github.com/Ibrahim54245/Interactieve-Grafiek/commit/${commit.sha}`;
-      commitLink.target = '_blank';
-      commitLink.rel = 'noopener noreferrer';
-      commitLink.textContent = 'Commitdetails';
-      links.append(filesLink, commitLink);
-      item.append(title, metadata, links);
-      list.appendChild(item);
-    });
-
-    status.textContent = `${commits.length} ${commits.length === 1 ? 'commit gevonden.' : 'commits gevonden.'}`;
-    versionHistoryLoaded = true;
-  } catch (error) {
-    status.textContent = error instanceof TypeError
-      ? 'De versiegeschiedenis kon niet worden geladen. Controleer je internetverbinding en probeer het opnieuw.'
-      : error.message;
-    status.classList.add('is-error');
-  } finally {
-    versionHistoryLoading = false;
-  }
-}
-
-document.getElementById('account-name').textContent = activeUser?.email ?? '';
-processInput.value = activeUser?.processName ?? '';
+processInput.value = savedProcessName;
 if (processInput.value) {
   processStatus.textContent = 'Proces opgeslagen.';
   processStatus.dataset.state = 'success';
@@ -949,79 +475,18 @@ processForm.addEventListener('submit', event => {
     processInput.focus();
     return;
   }
-  if (!activeUser) {
-    processStatus.textContent = 'Meld je aan om het proces op te slaan.';
-    processStatus.dataset.state = 'error';
-    return;
-  }
-
-  const previousProcessName = activeUser.processName;
-  activeUser.processName = processName;
-  if (!saveDemoUsers()) {
-    activeUser.processName = previousProcessName;
-    processInput.value = previousProcessName ?? '';
+  try {
+    localStorage.setItem(processStorageKey, processName);
+  } catch (error) {
     processStatus.textContent = 'Opslaan is mislukt. Controleer of browseropslag beschikbaar is.';
     processStatus.dataset.state = 'error';
     return;
   }
+  savedProcessName = processName;
   processStatus.textContent = 'Proces opgeslagen.';
   processStatus.dataset.state = 'success';
   if (!overviewPanel.hidden) renderOverview();
 });
-
-if (activeUser) {
-  setInterval(commitPlayTime, 15000);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-      commitPlayTime();
-      trackingSince = null;
-    } else {
-      trackingSince = Date.now();
-    }
-  });
-  window.addEventListener('beforeunload', commitPlayTime);
-  const versionToggle = document.getElementById('version-toggle');
-  const versionPanel = document.getElementById('version-panel');
-  const setVersionPanel = open => {
-    versionPanel.hidden = !open;
-    versionToggle.setAttribute('aria-expanded', String(open));
-    if (open) {
-      renderVersionRequests();
-      const projectInput = document.getElementById('request-project');
-      if (!projectInput.value) {
-        projectInput.value = document.getElementById('process-name')?.value?.trim() || '';
-      }
-    }
-    if (open && !versionHistoryLoaded) loadVersionHistory();
-  };
-  versionToggle.addEventListener('click', () => setVersionPanel(versionPanel.hidden));
-  document.getElementById('version-close').addEventListener('click', () => setVersionPanel(false));
-  document.getElementById('client-version-close').addEventListener('click', () => {
-    document.getElementById('client-version-view').hidden = true;
-  });
-  document.getElementById('version-request-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const status = document.getElementById('version-request-status');
-    if (saveVersionRequest(event.currentTarget)) {
-      status.textContent = 'Opdracht en versie opgeslagen.';
-      event.currentTarget.reset();
-      renderVersionRequests();
-    } else {
-      status.textContent = 'Opslaan mislukt. Controleer of browseropslag beschikbaar is.';
-    }
-  });
-  document.getElementById('logout-button').addEventListener('click', () => {
-    commitPlayTime();
-    try {
-      localStorage.removeItem(rememberedAccountKey);
-      window.location.reload();
-    } catch (error) {
-      showAccountMessage('Uitloggen is niet gelukt. Browseropslag is niet beschikbaar.');
-    }
-  });
-} else {
-  document.getElementById('account-bar').hidden = true;
-}
 
 const exportPdfButton = document.getElementById('export-pdf');
 const exportStatus = document.getElementById('export-status');
@@ -1097,7 +562,7 @@ async function createGraphImageBlob() {
   context.font = '700 22px "Segoe UI", Arial, sans-serif';
   context.fillText('Proces', panelX + 40, panelY + 102);
 
-  const processName = activeUser?.processName || 'Let op: niet alles ingevuld';
+  const processName = savedProcessName || 'Let op: niet alles ingevuld';
   const processLines = [];
   context.font = '600 25px "Segoe UI", Arial, sans-serif';
   processName.split(/\s+/).forEach(word => {
@@ -1165,6 +630,9 @@ async function createGraphImageBlob() {
   context.moveTo(panelX + 32, panelY + 1145);
   context.lineTo(panelX + panelWidth - 32, panelY + 1145);
   context.stroke();
+  context.fillStyle = '#64748b';
+  context.font = '800 27px "Segoe UI", Arial, sans-serif';
+  context.fillText('', panelX + 40, panelY + 1190);
   const legendItems = [
     { color: '#22b982', label: 'Nauwelijks of geen gevolg' },
     { color: '#eab308', label: 'Gemiddeld gevolg' },
@@ -1172,7 +640,7 @@ async function createGraphImageBlob() {
   ];
   context.font = '600 23px "Segoe UI", Arial, sans-serif';
   legendItems.forEach((item, index) => {
-    const y = panelY + 1190 + index * 52;
+    const y = panelY + 1230 + index * 52;
     context.beginPath();
     context.arc(panelX + 54, y, 13, 0, Math.PI * 2);
     context.fillStyle = item.color;
@@ -1441,7 +909,7 @@ function celebrateCompletion() {
 function renderOverview() {
   const rows = getOverviewRows();
   document.getElementById('overview-process').textContent =
-    activeUser?.processName || 'Let op: niet alles ingevuld';
+    savedProcessName || 'Let op: niet alles ingevuld';
   document.getElementById('overview-completion').textContent = completionStatus.textContent;
   document.getElementById('overview-answers').replaceChildren(...rows.map(row => {
     const item = document.createElement('li');
@@ -1476,12 +944,6 @@ function svgPoint(event) {
   return rotatePosition({ x: screenPosition.x, y: screenPosition.y }, -wheelRotation);
 }
 
-function getMarkerStorageKey() {
-  return activeUser
-    ? `${markerStorageKey}:${encodeURIComponent(activeUser.email)}`
-    : markerStorageKey;
-}
-
 function saveMarkerPositions() {
   const positions = markerElements.map(marker => ({
     cx: marker.getAttribute('cx'),
@@ -1492,9 +954,9 @@ function saveMarkerPositions() {
     const savedPositions = markersCleared && positions.length === 0
       ? { cleared: true, markers: [] }
       : positions;
-    localStorage.setItem(getMarkerStorageKey(), JSON.stringify(savedPositions));
+    localStorage.setItem(markerStorageKey, JSON.stringify(savedPositions));
   } catch (error) {
-    showAccountMessage('Opslaan van de stippen is mislukt. Controleer of browseropslag beschikbaar is.');
+    showAppMessage('Opslaan van de stippen is mislukt. Controleer of browseropslag beschikbaar is.');
   }
 }
 
@@ -1610,10 +1072,19 @@ function createPlacedMarker(color, position, shouldSave = true) {
 function loadSavedMarkerPositions() {
   let savedPositions;
   try {
-    const storedPositions = localStorage.getItem(getMarkerStorageKey());
+    let storedPositions = localStorage.getItem(markerStorageKey);
+    if (storedPositions === null) {
+      const rememberedEmail = localStorage.getItem('interactieve-grafiek-demo-session');
+      if (rememberedEmail) {
+        storedPositions = localStorage.getItem(
+          `${markerStorageKey}:${encodeURIComponent(rememberedEmail)}`
+        );
+        if (storedPositions !== null) localStorage.setItem(markerStorageKey, storedPositions);
+      }
+    }
     savedPositions = storedPositions === null ? null : JSON.parse(storedPositions);
   } catch (error) {
-    showAccountMessage('Opgeslagen stippen konden niet worden gelezen.');
+    showAppMessage('Opgeslagen stippen konden niet worden gelezen.');
     return;
   }
   if (savedPositions?.cleared === true && Array.isArray(savedPositions.markers)) {
@@ -1622,7 +1093,7 @@ function loadSavedMarkerPositions() {
   }
   if (savedPositions === null) savedPositions = [];
   if (!Array.isArray(savedPositions)) {
-    showAccountMessage('Opgeslagen stippen hebben een ongeldig formaat.');
+    showAppMessage('Opgeslagen stippen hebben een ongeldig formaat.');
     return;
   }
   const hasLegacyDefaultSet = savedPositions.length >= legacyDefaultMarkerData.length &&
@@ -1679,7 +1150,6 @@ document.querySelectorAll('.legend-source').forEach(source => {
     }
     if (target.topicIndex !== null || target.boundaryAngle !== null) {
       const marker = createPlacedMarker(source.dataset.color, position);
-      recordMarkerPlacement(source.dataset.color, target.topicIndex);
       showMarkerTooltip(event, marker);
       return;
     }
@@ -1696,20 +1166,10 @@ loadSavedMarkerPositions();
 updateCompletionStatus();
 resetButton.classList.toggle('visible', hasChoices());
 resetButton.addEventListener('click', () => {
-  if (activeUser && hasChoices()) activeUser.stats.resets++;
-  topicConsequences.forEach(counts => {
-    counts.red = 0;
-    counts.orange = 0;
-    counts.green = 0;
-  });
   markerElements.splice(0).forEach(marker => marker.remove());
   markersCleared = true;
   saveMarkerPositions();
   updateCompletionStatus();
-  if (activeUser) {
-    activeUser.stats.topicConsequences = topicConsequences;
-    saveDemoUsers();
-  }
   resetButton.classList.remove('visible');
 });
 window.addEventListener('beforeunload', saveMarkerPositions);
