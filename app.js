@@ -819,6 +819,183 @@ function commitPlayTime() {
   renderStats();
 }
 
+const versionRequestStorageKey = 'interactieve-grafiek-version-requests';
+
+function loadVersionRequests() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(versionRequestStorageKey) || '[]');
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function renderVersionRequests() {
+  const list = document.getElementById('request-list');
+  list.replaceChildren();
+  const requests = loadVersionRequests();
+  if (requests.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'request-item';
+    empty.textContent = 'Nog geen opdrachten opgeslagen.';
+    list.appendChild(empty);
+    return;
+  }
+  requests.forEach(request => {
+    const item = document.createElement('li');
+    item.className = 'request-item';
+    const title = document.createElement('strong');
+    title.textContent = `Versie ${request.version ?? 1} · ${request.project} · ${request.client}`;
+    const date = document.createElement('span');
+    date.className = 'request-item-date';
+    date.textContent = request.savedAt
+      ? new Date(request.savedAt).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' })
+      : '';
+    item.append(title, date);
+
+    const categoryFields = [
+      ['Inhoud', 'content'],
+      ['Vorm & ontwerp', 'design'],
+      ['Interactie', 'interaction'],
+      ['Technisch', 'technical'],
+      ['Oplevering', 'delivery']
+    ];
+    const categories = document.createElement('div');
+    categories.className = 'request-categories';
+    categoryFields.forEach(([label, key]) => {
+      if (!request[key]) return;
+      const category = document.createElement('section');
+      category.className = 'request-category';
+      const heading = document.createElement('h4');
+      heading.textContent = label;
+      const text = document.createElement('p');
+      text.textContent = request[key];
+      category.append(heading, text);
+      categories.appendChild(category);
+    });
+    if (categories.children.length) item.appendChild(categories);
+
+    if (request.changeSummary) {
+      const change = document.createElement('p');
+      change.className = 'request-change';
+      change.textContent = `Wijziging: ${request.changeSummary}`;
+      item.append(change);
+    }
+    if (request.notes) {
+      const notes = document.createElement('p');
+      notes.textContent = `Afbakening: ${request.notes}`;
+      item.append(notes);
+    }
+
+    if (request.changes?.length) {
+      const changes = document.createElement('ul');
+      changes.className = 'request-diff';
+      request.changes.forEach(changeText => {
+        const change = document.createElement('li');
+        change.textContent = changeText;
+        changes.appendChild(change);
+      });
+      item.append(changes);
+    }
+
+    const clientViewButton = document.createElement('button');
+    clientViewButton.type = 'button';
+    clientViewButton.className = 'request-client-button';
+    clientViewButton.textContent = 'Bekijk als klant';
+    clientViewButton.addEventListener('click', () => showClientVersion(request));
+    item.append(clientViewButton);
+    list.appendChild(item);
+  });
+}
+
+function saveVersionRequest(form) {
+  const data = new FormData(form);
+  const request = {
+    project: String(data.get('project') || '').trim(),
+    client: String(data.get('client') || '').trim(),
+    content: String(data.get('content') || '').trim(),
+    design: String(data.get('design') || '').trim(),
+    interaction: String(data.get('interaction') || '').trim(),
+    technical: String(data.get('technical') || '').trim(),
+    delivery: String(data.get('delivery') || '').trim(),
+    changeSummary: String(data.get('changeSummary') || '').trim(),
+    notes: String(data.get('notes') || '').trim(),
+    savedAt: new Date().toISOString()
+  };
+  const hasRequirements = ['content', 'design', 'interaction', 'technical', 'delivery']
+    .some(key => request[key]);
+  if (!request.project || !request.client || !hasRequirements) return false;
+  const requests = loadVersionRequests();
+  const previous = requests.find(saved =>
+    saved.project?.trim() === request.project &&
+    saved.client?.trim() === request.client
+  );
+  const labels = {
+    content: 'Inhoud',
+    design: 'Vorm en ontwerp',
+    interaction: 'Interactie',
+    technical: 'Technische eisen',
+    delivery: 'Oplevering',
+    notes: 'Afbakening'
+  };
+  request.version = (previous?.version ?? 0) + 1;
+  request.changes = [];
+  Object.entries(labels).forEach(([key, label]) => {
+    const before = previous?.[key]?.trim() || '';
+    const after = request[key].trim();
+    if (!before && after) request.changes.push(`${label} toegevoegd`);
+    else if (before && !after) request.changes.push(`${label} verwijderd`);
+    else if (before !== after) request.changes.push(`${label} gewijzigd`);
+  });
+  if (request.changeSummary) request.changes.unshift(`Samenvatting: ${request.changeSummary}`);
+  requests.unshift(request);
+  try {
+    localStorage.setItem(versionRequestStorageKey, JSON.stringify(requests.slice(0, 50)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function showClientVersion(request) {
+  const view = document.getElementById('client-version-view');
+  document.getElementById('client-version-title').textContent =
+    `${request.project} · Versie ${request.version ?? 1}`;
+  document.getElementById('client-version-meta').textContent =
+    `Opdrachtgever: ${request.client} · ${request.savedAt
+      ? new Date(request.savedAt).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' })
+      : 'Datum onbekend'}`;
+
+  const categories = document.getElementById('client-version-categories');
+  categories.replaceChildren();
+  [
+    ['Inhoud', 'content'],
+    ['Vorm & ontwerp', 'design'],
+    ['Interactie', 'interaction'],
+    ['Technische eisen', 'technical'],
+    ['Oplevering', 'delivery']
+  ].forEach(([label, key]) => {
+    if (!request[key]) return;
+    const card = document.createElement('section');
+    card.className = 'client-version-category';
+    const heading = document.createElement('h4');
+    heading.textContent = label;
+    const text = document.createElement('p');
+    text.textContent = request[key];
+    card.append(heading, text);
+    categories.appendChild(card);
+  });
+
+  const change = document.getElementById('client-version-change');
+  change.textContent = request.changeSummary
+    ? `Wat is gewijzigd: ${request.changeSummary}`
+    : request.notes
+      ? `Afbakening: ${request.notes}`
+      : 'Dit is de eerste opgeslagen versie van de eisen.';
+  view.hidden = false;
+  document.getElementById('client-version-close').focus();
+}
+
 function setStatsPanel(open) {
   statsPanelOpen = open;
   const panel = document.getElementById('stats-panel');
@@ -971,10 +1148,31 @@ if (activeUser) {
     if (open) setStatsPanel(false);
     versionPanel.hidden = !open;
     versionToggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      renderVersionRequests();
+      const projectInput = document.getElementById('request-project');
+      if (!projectInput.value) {
+        projectInput.value = document.getElementById('process-name')?.value?.trim() || '';
+      }
+    }
     if (open && !versionHistoryLoaded) loadVersionHistory();
   };
   versionToggle.addEventListener('click', () => setVersionPanel(versionPanel.hidden));
   document.getElementById('version-close').addEventListener('click', () => setVersionPanel(false));
+  document.getElementById('client-version-close').addEventListener('click', () => {
+    document.getElementById('client-version-view').hidden = true;
+  });
+  document.getElementById('version-request-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const status = document.getElementById('version-request-status');
+    if (saveVersionRequest(event.currentTarget)) {
+      status.textContent = 'Opdracht en versie opgeslagen.';
+      event.currentTarget.reset();
+      renderVersionRequests();
+    } else {
+      status.textContent = 'Opslaan mislukt. Controleer of browseropslag beschikbaar is.';
+    }
+  });
   document.getElementById('logout-button').addEventListener('click', () => {
     commitPlayTime();
     try {
