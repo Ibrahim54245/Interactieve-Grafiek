@@ -773,7 +773,7 @@ body.is-authenticated .shell { visibility: visible; }
   pointer-events: none;
 }
 
-.completion-confetti {
+.completion-snowflakes {
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -781,18 +781,18 @@ body.is-authenticated .shell { visibility: visible; }
   pointer-events: none;
 }
 
-.completion-confetti span {
+.completion-snowflakes span {
   position: absolute;
-  top: 22%;
-  width: 9px;
-  height: 15px;
-  border-radius: 2px;
-  animation: confetti-fall 1.15s cubic-bezier(.2,.7,.3,1) forwards;
+  top: -10%;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(30,64,175,.18);
+  animation: snowflake-fall 2.1s cubic-bezier(.2,.65,.35,1) forwards;
 }
 
-@keyframes confetti-fall {
-  from { opacity: 1; transform: translateY(0) rotate(0deg); }
-  to { opacity: 0; transform: translate(var(--drift), 420px) rotate(680deg); }
+@keyframes snowflake-fall {
+  from { opacity: 0; transform: translateY(0) translateX(0) rotate(0deg); }
+  10% { opacity: 1; }
+  to { opacity: 0; transform: translateY(520px) translateX(var(--drift)) rotate(360deg); }
 }
 
 svg {

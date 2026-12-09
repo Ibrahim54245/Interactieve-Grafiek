@@ -527,7 +527,7 @@ topics.forEach((topic, index) => {
   label.setAttribute('x', labelX);
   label.setAttribute('y', labelY - (topic.title.includes('\n') ? 7 : 0));
   label.setAttribute('text-anchor', 'middle');
-  label.setAttribute('class', index === 8 ? 'label small' : 'label');
+  label.setAttribute('class', 'label');
   topic.title.split('\n').forEach((line, lineIndex) => {
     const tspan = document.createElementNS(ns, 'tspan');
     tspan.setAttribute('x', labelX);
@@ -622,7 +622,7 @@ const markerStorageKey = 'interactieve-grafiek-marker-posities';
 let versionHistoryLoaded = false;
 let versionHistoryLoading = false;
 let previousCompletionCount = null;
-let completionConfetti = null;
+let completionSnowflakes = null;
 markerGroup.setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
 
 function recordTopicView(topicIndex) {
@@ -1418,25 +1418,27 @@ function updateCompletionStatus() {
 
 function celebrateCompletion() {
   const wheelArea = document.querySelector('.wheel-area');
-  if (completionConfetti) completionConfetti.remove();
-  const confetti = document.createElement('div');
-  confetti.className = 'completion-confetti';
-  confetti.setAttribute('aria-hidden', 'true');
-  const colors = ['#cf1016', '#eab308', '#22b982', '#3b82f6', '#a855f7'];
-  Array.from({ length: 28 }, () => {
-    const piece = document.createElement('span');
-    piece.style.left = `${Math.random() * 100}%`;
-    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-    piece.style.setProperty('--drift', `${Math.round(Math.random() * 140 - 70)}px`);
-    piece.style.animationDelay = `${Math.random() * 180}ms`;
-    confetti.appendChild(piece);
+  if (completionSnowflakes) completionSnowflakes.remove();
+  const snowflakes = document.createElement('div');
+  snowflakes.className = 'completion-snowflakes';
+  snowflakes.setAttribute('aria-hidden', 'true');
+  const colors = ['#ffffff', '#dbeafe', '#bfdbfe', '#93c5fd'];
+  Array.from({ length: 32 }, () => {
+    const flake = document.createElement('span');
+    flake.textContent = '❄';
+    flake.style.left = `${Math.random() * 100}%`;
+    flake.style.color = colors[Math.floor(Math.random() * colors.length)];
+    flake.style.fontSize = `${Math.round(14 + Math.random() * 18)}px`;
+    flake.style.setProperty('--drift', `${Math.round(Math.random() * 160 - 80)}px`);
+    flake.style.animationDelay = `${Math.random() * 220}ms`;
+    snowflakes.appendChild(flake);
   });
-  wheelArea.appendChild(confetti);
-  completionConfetti = confetti;
+  wheelArea.appendChild(snowflakes);
+  completionSnowflakes = snowflakes;
   window.setTimeout(() => {
-    confetti.remove();
-    if (completionConfetti === confetti) completionConfetti = null;
-  }, 1400);
+    snowflakes.remove();
+    if (completionSnowflakes === snowflakes) completionSnowflakes = null;
+  }, 2400);
 }
 
 function renderOverview() {
