@@ -972,7 +972,7 @@ function getMarkerDetail(color, position) {
   const colorName = consequenceColorNames[color];
   return {
     title: `${colorName[0].toUpperCase()}${colorName.slice(1)} stip`,
-    detail: `Deze ${colorName} stip ligt op het veld ${field}. ${consequenceNames[color]}.`
+    detail: `Bij het thema ${field} staat de ${colorName} stip voor ${consequencePhrases[color]}.`
   };
 }
 
