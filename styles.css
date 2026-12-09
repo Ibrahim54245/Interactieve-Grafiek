@@ -911,8 +911,6 @@ svg {
   pointer-events: none;
 }
 
-.label.small { font-size: 12px; }
-
 .number {
   fill: #092b3a;
   font-size: 20px;
