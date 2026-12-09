@@ -795,6 +795,13 @@ body { animation: pageEnter .7s ease-out both; }
 
 .topic-answer-status[data-complete="true"]::before { background: #16a34a; }
 
+.topic-likelihood-status[data-complete="true"] {
+  background: #e8f0ff;
+  color: #1d4ed8;
+}
+
+.topic-likelihood-status[data-complete="true"]::before { background: #2563eb; }
+
 .topic-focus h2 {
   margin: 7px 0 8px;
   font-size: clamp(25px,3vw,38px);

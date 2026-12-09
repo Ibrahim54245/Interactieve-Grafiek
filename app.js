@@ -170,10 +170,16 @@ function updateTopicAnswerStatus() {
   if (activeTopicIndex === null) return;
   const marker = getMarkerForTopic(activeTopicIndex);
   const status = document.getElementById('topic-answer-status');
-  status.dataset.complete = String(Boolean(marker));
+  const likelihoodStatus = document.getElementById('topic-likelihood-status');
+  const complete = Boolean(marker);
+  status.dataset.complete = String(complete);
   status.textContent = marker
     ? `Keuze: ${consequenceNames[marker.dataset.color]}`
     : 'Nog geen keuze';
+  likelihoodStatus.dataset.complete = String(complete);
+  likelihoodStatus.textContent = marker
+    ? `Kans: ${getRoleImportanceForMarker(marker)}`
+    : 'Kans: Nog niet ingevuld';
 }
 
 function selectTopic(index) {
