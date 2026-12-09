@@ -1438,7 +1438,7 @@ function celebrateCompletion() {
   window.setTimeout(() => {
     snowflakes.remove();
     if (completionSnowflakes === snowflakes) completionSnowflakes = null;
-  }, 2400);
+  }, 3400);
 }
 
 function renderOverview() {
