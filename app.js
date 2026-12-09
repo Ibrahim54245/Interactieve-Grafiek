@@ -306,9 +306,9 @@ const legacyDefaultMarkerData = [
   [10, 226, 'green'], [11, 248, 'red'], [11, 258, 'orange'], [11, 268, 'green']
 ];
 const roleDefinitions = {
-  geen: { label: 'Speelt geen rol' },
-  beperkt: { label: 'Speelt beperkte rol' },
-  belangrijk: { label: 'Speelt belangrijke rol' }
+  geen: { label: 'Komt zelden voor' },
+  beperkt: { label: 'Komt soms voor' },
+  belangrijk: { label: 'Komt vaak voor' }
 };
 const roleBands = [
   { role: 'geen', innerRadius: 112, outerRadius: 182 },
@@ -443,101 +443,6 @@ document.getElementById('copy-topic').addEventListener('click', async () => {
     status.textContent = 'Kopiëren is niet gelukt. Controleer of klembordtoegang is toegestaan.';
     status.classList.add('is-error');
   }
-});
-
-function selectSurpriseTopic() {
-  const otherTopics = topics.map((_, index) => index).filter(index => index !== activeTopicIndex);
-  const unexploredTopics = otherTopics.filter(index => (activeUser?.stats.topicViews[index] ?? 0) === 0);
-  const choices = unexploredTopics.length ? unexploredTopics : otherTopics;
-  selectTopic(choices[Math.floor(Math.random() * choices.length)]);
-}
-
-document.getElementById('surprise-topic').addEventListener('click', selectSurpriseTopic);
-
-const topicSearchForm = document.getElementById('topic-search-form');
-const topicSearchInput = document.getElementById('topic-search');
-const topicSearchStatus = document.getElementById('topic-search-status');
-const topicSearchResults = document.getElementById('topic-search-results');
-
-function normalizeSearchText(value) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
-
-function findMatchingTopics(query) {
-  const searchTerm = normalizeSearchText(query.trim());
-  if (!searchTerm) return [];
-  return topics
-    .map((topic, index) => ({
-      topic,
-      index,
-      searchableText: normalizeSearchText([
-        getTopicTitle(topic),
-        topic.area,
-        topic.about,
-        topic.includes,
-        topic.scope,
-        ...topic.categories
-      ].join(' '))
-    }))
-    .filter(result => result.searchableText.includes(searchTerm));
-}
-
-function openSearchedTopic(index) {
-  selectTopic(index);
-  topicSearchInput.value = '';
-  topicSearchResults.replaceChildren();
-  topicSearchResults.hidden = true;
-  topicSearchStatus.textContent = 'Zoek op naam, gebied of categorie.';
-}
-
-function renderTopicSearch() {
-  const matches = findMatchingTopics(topicSearchInput.value);
-  topicSearchResults.replaceChildren();
-  if (!topicSearchInput.value.trim()) {
-    topicSearchStatus.textContent = 'Zoek op naam, gebied of categorie.';
-    topicSearchResults.hidden = true;
-    return matches;
-  }
-  if (!matches.length) {
-    topicSearchStatus.textContent = 'Geen thema gevonden. Probeer een andere zoekterm.';
-    topicSearchResults.hidden = true;
-    return matches;
-  }
-
-  topicSearchStatus.textContent = `${matches.length} ${matches.length === 1 ? 'thema gevonden' : 'thema’s gevonden'}`;
-  topicSearchResults.hidden = false;
-  matches.forEach(({ topic, index }) => {
-    const item = document.createElement('li');
-    const button = document.createElement('button');
-    button.className = 'topic-search-result';
-    button.type = 'button';
-    button.addEventListener('click', () => openSearchedTopic(index));
-
-    const title = document.createElement('span');
-    title.className = 'topic-search-result-title';
-    title.textContent = getTopicTitle(topic);
-    const area = document.createElement('span');
-    area.className = 'topic-search-result-area';
-    area.textContent = topic.area;
-    button.append(title, area);
-    item.appendChild(button);
-    topicSearchResults.appendChild(item);
-  });
-  return matches;
-}
-
-topicSearchInput.addEventListener('input', renderTopicSearch);
-topicSearchInput.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    topicSearchInput.value = '';
-    renderTopicSearch();
-  }
-});
-topicSearchForm.addEventListener('submit', event => {
-  event.preventDefault();
-  const firstMatch = findMatchingTopics(topicSearchInput.value)[0];
-  if (firstMatch) openSearchedTopic(firstMatch.index);
-  else renderTopicSearch();
 });
 
 document.getElementById('sectors').setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
@@ -714,68 +619,17 @@ const topicProgressLabel = document.getElementById('topic-progress-label');
 const overviewButton = document.getElementById('overview-button');
 const overviewPanel = document.getElementById('overview-panel');
 const markerStorageKey = 'interactieve-grafiek-marker-posities';
-let statsPanelOpen = false;
 let versionHistoryLoaded = false;
 let versionHistoryLoading = false;
 let previousCompletionCount = null;
 let completionConfetti = null;
 markerGroup.setAttribute('transform', `rotate(${wheelRotation} ${cx} ${cy})`);
 
-function formatPlayTime(milliseconds) {
-  const totalSeconds = Math.floor(milliseconds / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  if (hours) return `${hours} uur ${minutes} min`;
-  if (minutes) return `${minutes} min`;
-  return `${seconds} sec`;
-}
-
-function renderStats() {
-  if (!activeUser) return;
-  const stats = activeUser.stats;
-  document.getElementById('account-name').textContent = activeUser.email;
-  document.getElementById('stats-user').textContent = activeUser.email;
-  document.getElementById('stat-playtime').textContent = formatPlayTime(stats.playTimeMs);
-  document.getElementById('stat-sessions').textContent = stats.sessions;
-  document.getElementById('stat-topic-opens').textContent = stats.topicOpens;
-  document.getElementById('stat-unique-topics').textContent =
-    `${stats.topicViews.filter(views => views > 0).length} / ${topics.length}`;
-  document.getElementById('stat-markers').textContent = stats.markersPlaced;
-  document.getElementById('stat-resets').textContent = stats.resets;
-  document.getElementById('stat-red').textContent = stats.consequences.red;
-  document.getElementById('stat-orange').textContent = stats.consequences.orange;
-  document.getElementById('stat-green').textContent = stats.consequences.green;
-
-  const maxViews = Math.max(1, ...stats.topicViews);
-  const topicList = document.getElementById('topic-stats');
-  topicList.replaceChildren(...topics.map((topic, index) => {
-    const item = document.createElement('li');
-    const row = document.createElement('div');
-    row.className = 'topic-stat-row';
-    const title = document.createElement('span');
-    title.textContent = getTopicTitle(topic);
-    const count = document.createElement('strong');
-    count.textContent = stats.topicViews[index];
-    row.append(title, count);
-
-    const track = document.createElement('div');
-    track.className = 'topic-stat-track';
-    const fill = document.createElement('div');
-    fill.className = 'topic-stat-fill';
-    fill.style.width = `${stats.topicViews[index] / maxViews * 100}%`;
-    track.appendChild(fill);
-    item.append(row, track);
-    return item;
-  }));
-}
-
 function recordTopicView(topicIndex) {
   if (!activeUser) return;
   activeUser.stats.topicOpens++;
   activeUser.stats.topicViews[topicIndex]++;
   saveDemoUsers();
-  renderStats();
 }
 
 function recordMarkerPlacement(color, topicIndex = null) {
@@ -788,7 +642,6 @@ function recordMarkerPlacement(color, topicIndex = null) {
   activeUser.stats.markersPlaced++;
   activeUser.stats.consequences[color]++;
   saveDemoUsers();
-  renderStats();
 }
 
 function getConsequencesForTopic(topicIndex) {
@@ -816,7 +669,6 @@ function commitPlayTime() {
   if (!elapsed) return;
   activeUser.stats.playTimeMs += elapsed;
   saveDemoUsers();
-  renderStats();
 }
 
 const versionRequestStorageKey = 'interactieve-grafiek-version-requests';
@@ -996,18 +848,6 @@ function showClientVersion(request) {
   document.getElementById('client-version-close').focus();
 }
 
-function setStatsPanel(open) {
-  statsPanelOpen = open;
-  const panel = document.getElementById('stats-panel');
-  panel.hidden = !open;
-  document.getElementById('stats-toggle').setAttribute('aria-expanded', String(open));
-  if (open) {
-    document.getElementById('version-panel').hidden = true;
-    document.getElementById('version-toggle').setAttribute('aria-expanded', 'false');
-    renderStats();
-  }
-}
-
 async function loadVersionHistory() {
   if (versionHistoryLoaded || versionHistoryLoading) return;
   versionHistoryLoading = true;
@@ -1090,7 +930,7 @@ async function loadVersionHistory() {
   }
 }
 
-renderStats();
+document.getElementById('account-name').textContent = activeUser?.email ?? '';
 processInput.value = activeUser?.processName ?? '';
 if (processInput.value) {
   processStatus.textContent = 'Proces opgeslagen.';
@@ -1140,12 +980,9 @@ if (activeUser) {
     }
   });
   window.addEventListener('beforeunload', commitPlayTime);
-  document.getElementById('stats-toggle').addEventListener('click', () => setStatsPanel(!statsPanelOpen));
-  document.getElementById('stats-close').addEventListener('click', () => setStatsPanel(false));
   const versionToggle = document.getElementById('version-toggle');
   const versionPanel = document.getElementById('version-panel');
   const setVersionPanel = open => {
-    if (open) setStatsPanel(false);
     versionPanel.hidden = !open;
     versionToggle.setAttribute('aria-expanded', String(open));
     if (open) {
@@ -1242,9 +1079,6 @@ async function createGraphImageBlob() {
   context.fillStyle = '#092b3a';
   context.font = '700 52px "Segoe UI", Arial, sans-serif';
   context.fillText('Veilige en integere leer- en werkomgeving', 80, 92);
-  context.fillStyle = '#64748b';
-  context.font = '400 28px "Segoe UI", Arial, sans-serif';
-  context.fillText('Mijn interactieve grafiek', 80, 142);
   context.drawImage(svgImage, 100, 180, 1450, 1450);
 
   const panelX = 1600;
@@ -1263,7 +1097,7 @@ async function createGraphImageBlob() {
   context.font = '700 22px "Segoe UI", Arial, sans-serif';
   context.fillText('Proces', panelX + 40, panelY + 102);
 
-  const processName = activeUser?.processName || 'Niet ingevuld';
+  const processName = activeUser?.processName || 'Let op: niet alles ingevuld';
   const processLines = [];
   context.font = '600 25px "Segoe UI", Arial, sans-serif';
   processName.split(/\s+/).forEach(word => {
@@ -1285,7 +1119,7 @@ async function createGraphImageBlob() {
   context.fillStyle = completed ? '#147d52' : '#a20c13';
   context.font = '700 21px "Segoe UI", Arial, sans-serif';
   context.fillText(
-    completed ? 'Alle velden ingevuld' : 'Niet alles ingevuld',
+    completed ? 'Alle velden ingevuld' : 'Let op: niet alles ingevuld',
     panelX + 40,
     panelY + 245
   );
@@ -1315,7 +1149,11 @@ async function createGraphImageBlob() {
     context.fillStyle = '#52636a';
     context.font = '600 18px "Segoe UI", Arial, sans-serif';
     const pdfAnswer = row.roleImportance
-      ? `${row.label} - ${row.roleImportance}`
+      ? `${row.roleImportance} en heeft ${{
+        red: 'een groot gevolg',
+        orange: 'een gemiddeld gevolg',
+        green: 'nauwelijks of geen gevolg'
+      }[row.color]}.`
       : row.label;
     context.fillText(pdfAnswer, panelX + 68, rowY + 30, panelWidth - 108);
     if (index < overviewRows.length - 1) {
@@ -1549,7 +1387,7 @@ function getOverviewRows() {
       roleImportance: marker ? getRoleImportanceForMarker(marker) : null,
       label: color
         ? `${colorName[0].toUpperCase()}${colorName.slice(1)} (${consequenceNames[color]})`
-        : 'Niet ingevuld'
+        : 'Let op: niet alles ingevuld'
     };
   });
 }
@@ -1559,7 +1397,7 @@ function updateCompletionStatus() {
   const completedCount = rows.filter(row => row.color !== null).length;
   const complete = completedCount === topics.length;
   updateTopicAnswerStatus();
-  completionStatus.textContent = complete ? 'Alle velden ingevuld' : 'Niet alles ingevuld';
+  completionStatus.textContent = complete ? 'Alle velden ingevuld' : 'Let op: niet alles ingevuld';
   completionStatus.dataset.complete = String(complete);
   topicProgress.setAttribute('aria-valuenow', String(completedCount));
   topicProgress.setAttribute('aria-valuetext', `${completedCount} van ${topics.length} thema's ingevuld`);
@@ -1606,7 +1444,7 @@ function celebrateCompletion() {
 function renderOverview() {
   const rows = getOverviewRows();
   document.getElementById('overview-process').textContent =
-    activeUser?.processName || 'Niet ingevuld';
+    activeUser?.processName || 'Let op: niet alles ingevuld';
   document.getElementById('overview-completion').textContent = completionStatus.textContent;
   document.getElementById('overview-answers').replaceChildren(...rows.map(row => {
     const item = document.createElement('li');
@@ -1874,7 +1712,6 @@ resetButton.addEventListener('click', () => {
   if (activeUser) {
     activeUser.stats.topicConsequences = topicConsequences;
     saveDemoUsers();
-    renderStats();
   }
   resetButton.classList.remove('visible');
 });

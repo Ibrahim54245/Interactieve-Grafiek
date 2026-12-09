@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Veilige en integere leer- en werkomgeving</title>
   <link rel="icon" type="image/png" sizes="32x32" href="https://www.hogeschoolrotterdam.nl/images/favicons/favicon-32x32.png" />
-  <link rel="stylesheet" href="styles.css?v=reference-wheel-v19" />
+  <link rel="stylesheet" href="styles.css?v=reference-wheel-v20" />
 </head>
 <body>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
@@ -54,7 +54,6 @@
       <span id="export-status" class="export-status" role="status" aria-live="polite"></span>
       <span id="account-name" class="account-name"></span>
       <button id="version-toggle" class="account-button" type="button" aria-expanded="false">Versiebeheer</button>
-      <button id="stats-toggle" class="account-button" type="button" aria-expanded="false">Mijn statistieken</button>
       <button id="logout-button" class="account-button account-logout" type="button">Uitloggen</button>
     </div>
     <div id="consequence-tooltip" class="consequence-tooltip" role="tooltip" aria-hidden="true"></div>
@@ -66,18 +65,11 @@
         <input id="process-name" name="process" type="text" maxlength="100" placeholder="Vul een proces in">
         <p id="process-status" class="process-status" role="status" aria-live="polite">Druk op Enter om het proces op te slaan.</p>
       </form>
-      <form id="topic-search-form" class="topic-search-form" role="search">
-        <label for="topic-search">Zoek een thema</label>
-        <input id="topic-search" type="search" autocomplete="off" placeholder="Bijv. privacy of pesten" aria-controls="topic-search-results">
-        <p id="topic-search-status" class="topic-search-status" role="status" aria-live="polite">Zoek op naam, gebied of categorie.</p>
-        <ul id="topic-search-results" class="topic-search-results" hidden></ul>
-      </form>
-      <p id="completion-status" class="completion-status" role="status" aria-live="polite">Niet alles ingevuld</p>
+      <p id="completion-status" class="completion-status" role="status" aria-live="polite">Let op: niet alles ingevuld</p>
       <div id="topic-progress" class="topic-progress" role="progressbar" aria-label="Ingevulde thema's" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0">
         <div id="topic-progress-fill" class="topic-progress-fill"></div>
       </div>
       <p id="topic-progress-label" class="topic-progress-label">Begin met een thema</p>
-      <button id="surprise-topic" class="account-button surprise-button" type="button" aria-label="Kies willekeurig een thema om te verkennen">Verras me</button>
       <button id="overview-button" class="account-button overview-button" type="button" aria-expanded="false" hidden>Overzicht</button>
     </aside>
 
@@ -167,30 +159,6 @@
     </section>
   </main>
 
-  <aside id="stats-panel" class="stats-panel" aria-label="Mijn statistieken" hidden>
-    <button id="stats-close" class="stats-close" type="button" aria-label="Statistieken sluiten">×</button>
-    <span class="stats-kicker">JOUW VOORTGANG</span>
-    <h2>Mijn statistieken</h2>
-    <p id="stats-user" class="stats-user"></p>
-    <p id="stats-message" class="stats-message" role="status"></p>
-    <div class="stats-grid">
-      <div class="stat-card"><span>Speeltijd</span><strong id="stat-playtime">0 min</strong></div>
-      <div class="stat-card"><span>Speelsessies</span><strong id="stat-sessions">0</strong></div>
-      <div class="stat-card"><span>Onderwerpen geopend</span><strong id="stat-topic-opens">0</strong></div>
-      <div class="stat-card"><span>Unieke onderwerpen</span><strong id="stat-unique-topics">0 / 11</strong></div>
-      <div class="stat-card"><span>Gevolgen gekozen</span><strong id="stat-markers">0</strong></div>
-      <div class="stat-card"><span>Keuzes gereset</span><strong id="stat-resets">0</strong></div>
-    </div>
-    <h3>Gevolgen per impact</h3>
-    <div class="stats-severity">
-      <span>Nauwelijks/geen<strong id="stat-green">0</strong></span>
-      <span>Gemiddeld<strong id="stat-orange">0</strong></span>
-      <span>Groot<strong id="stat-red">0</strong></span>
-    </div>
-    <h3>Onderwerpen die je hebt bekeken</h3>
-    <ol id="topic-stats" class="topic-stats"></ol>
-  </aside>
-
   <aside id="version-panel" class="stats-panel version-panel" aria-labelledby="version-title" hidden>
     <button id="version-close" class="stats-close" type="button" aria-label="Versiebeheer sluiten">×</button>
     <span class="stats-kicker">VERSIES & OPDRACHTEN</span>
@@ -237,6 +205,6 @@
     <div id="client-version-change" class="client-version-change"></div>
   </section>
 
-  <script src="app.js?v=reference-wheel-v24"></script>
+  <script src="app.js?v=reference-wheel-v25"></script>
 </body>
 </html>
