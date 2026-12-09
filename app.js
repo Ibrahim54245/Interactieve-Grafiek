@@ -105,9 +105,9 @@ const legacyDefaultMarkerData = [
   [10, 226, 'green'], [11, 248, 'red'], [11, 258, 'orange'], [11, 268, 'green']
 ];
 const roleDefinitions = {
-  geen: { label: 'Komt zelden voor' },
-  beperkt: { label: 'Komt soms voor' },
-  belangrijk: { label: 'Komt vaak voor' }
+  geen: { label: 'Komt zelden voor', sentence: 'Dit komt zelden voor.' },
+  beperkt: { label: 'Komt soms voor', sentence: 'Dit komt soms voor.' },
+  belangrijk: { label: 'Komt vaak voor', sentence: 'Dit komt vaak voor.' }
 };
 const roleBands = [
   { role: 'geen', innerRadius: 112, outerRadius: 182 },
@@ -833,16 +833,20 @@ function getMarkerForTopic(topicIndex) {
   }) ?? null;
 }
 
-function getRoleImportanceForMarker(marker) {
-  const radius = Math.hypot(
-    Number(marker.getAttribute('cx')) - cx,
-    Number(marker.getAttribute('cy')) - cy
-  );
+function getRoleDefinitionForPosition(position) {
+  const radius = Math.hypot(Number(position.x) - cx, Number(position.y) - cy);
   const band = roleBands.find(({ innerRadius, outerRadius }) =>
     radius >= innerRadius && radius <= outerRadius
   );
   if (!band) throw new Error('Marker does not belong to a role band.');
-  return roleDefinitions[band.role].label;
+  return roleDefinitions[band.role];
+}
+
+function getRoleImportanceForMarker(marker) {
+  return getRoleDefinitionForPosition({
+    x: Number(marker.getAttribute('cx')),
+    y: Number(marker.getAttribute('cy'))
+  }).label;
 }
 
 function getOverviewRows() {
@@ -970,9 +974,10 @@ function getMarkerDetail(color, position) {
   const target = getDropTarget(position);
   const field = target.topicIndex === null ? 'onbekend' : getTopicTitle(topics[target.topicIndex]);
   const colorName = consequenceColorNames[color];
+  const roleDefinition = getRoleDefinitionForPosition(position);
   return {
     title: `${colorName[0].toUpperCase()}${colorName.slice(1)} stip`,
-    detail: `Bij het thema ${field} staat de ${colorName} stip voor ${consequencePhrases[color]}.`
+    detail: `Bij het thema ${field} staat de ${colorName} stip voor ${consequencePhrases[color]}. ${roleDefinition.sentence}`
   };
 }
 
