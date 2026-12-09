@@ -786,7 +786,7 @@ body.is-authenticated .shell { visibility: visible; }
   top: -10%;
   line-height: 1;
   text-shadow: 0 1px 2px rgba(30,64,175,.18);
-  animation: snowflake-fall 3s cubic-bezier(.2,.65,.35,1) forwards;
+  animation: snowflake-fall 4s cubic-bezier(.2,.65,.35,1) forwards;
 }
 
 @keyframes snowflake-fall {
