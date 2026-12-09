@@ -1148,14 +1148,7 @@ async function createGraphImageBlob() {
     context.fill();
     context.fillStyle = '#52636a';
     context.font = '600 18px "Segoe UI", Arial, sans-serif';
-    const pdfAnswer = row.roleImportance
-      ? `${row.roleImportance} en heeft ${{
-        red: 'een groot gevolg',
-        orange: 'een gemiddeld gevolg',
-        green: 'nauwelijks of geen gevolg'
-      }[row.color]}.`
-      : row.label;
-    context.fillText(pdfAnswer, panelX + 68, rowY + 30, panelWidth - 108);
+    context.fillText(row.label, panelX + 68, rowY + 30, panelWidth - 108);
     if (index < overviewRows.length - 1) {
       context.strokeStyle = '#e2e8f0';
       context.lineWidth = 1;
@@ -1284,6 +1277,11 @@ const consequenceNames = {
   orange: 'Gemiddeld gevolg',
   green: 'Nauwelijks of geen gevolg'
 };
+const consequencePhrases = {
+  red: 'een groot gevolg',
+  orange: 'een gemiddeld gevolg',
+  green: 'nauwelijks of geen gevolg'
+};
 const consequenceColorNames = { red: 'rode', orange: 'gele', green: 'groene' };
 
 const consequenceTooltip = document.getElementById('consequence-tooltip');
@@ -1380,13 +1378,13 @@ function getOverviewRows() {
   return topics.map((topic, index) => {
     const marker = getMarkerForTopic(index);
     const color = marker?.dataset.color ?? null;
-    const colorName = color ? consequenceColorNames[color] : null;
+    const roleImportance = marker ? getRoleImportanceForMarker(marker) : null;
     return {
       topic,
       color,
-      roleImportance: marker ? getRoleImportanceForMarker(marker) : null,
-      label: color
-        ? `${colorName[0].toUpperCase()}${colorName.slice(1)} (${consequenceNames[color]})`
+      roleImportance,
+      label: color && roleImportance
+        ? `${roleImportance} en heeft ${consequencePhrases[color]}.`
         : 'Let op: niet alles ingevuld'
     };
   });
