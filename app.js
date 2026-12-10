@@ -759,7 +759,11 @@ const consequenceColorNames = { red: 'rode', orange: 'gele', green: 'groene' };
 const consequenceTooltip = document.getElementById('consequence-tooltip');
 
 function showTooltip(event, title, detail) {
-  consequenceTooltip.innerHTML = `<strong>${title}</strong><span>${detail}</span>`;
+  const titleElement = document.createElement('strong');
+  titleElement.textContent = title;
+  const detailElement = document.createElement('span');
+  detailElement.textContent = detail;
+  consequenceTooltip.replaceChildren(titleElement, detailElement);
   consequenceTooltip.setAttribute('aria-hidden', 'false');
   consequenceTooltip.classList.add('is-visible');
 
