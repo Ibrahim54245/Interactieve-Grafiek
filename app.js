@@ -708,13 +708,14 @@ function createPdfBlob(imageBytes, imageWidth, imageHeight) {
     contentBytes,
     '\nendstream'
   ]);
+  addObject(6, ['<< /Title (grafiek.pdf) >>']);
 
   const xrefOffset = byteLength;
   appendText(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
   for (let index = 1; index < offsets.length; index++) {
     appendText(`${String(offsets[index]).padStart(10, '0')} 00000 n \n`);
   }
-  appendText(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+  appendText(`trailer\n<< /Size ${offsets.length} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
   return new Blob(chunks, { type: 'application/pdf' });
 }
 
