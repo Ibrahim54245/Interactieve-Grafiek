@@ -1015,6 +1015,7 @@ function createPlacedMarker(color, position, shouldSave = true) {
       y: Number(marker.getAttribute('cy'))
     };
     marker.classList.add('dragging');
+    svg.classList.add('is-dragging');
     marker.setPointerCapture(event.pointerId);
   });
   marker.addEventListener('pointermove', event => {
@@ -1033,6 +1034,7 @@ function createPlacedMarker(color, position, shouldSave = true) {
     if (!isDragging) return;
     isDragging = false;
     marker.classList.remove('dragging');
+    svg.classList.remove('is-dragging');
     if (event && marker.hasPointerCapture(event.pointerId)) marker.releasePointerCapture(event.pointerId);
     const position = {
       x: Number(marker.getAttribute('cx')),
@@ -1139,6 +1141,7 @@ document.querySelectorAll('.legend-source').forEach(source => {
   source.addEventListener('pointerdown', event => {
     event.preventDefault();
     source._dragging = true;
+    svg.classList.add('is-dragging');
     source.setPointerCapture(event.pointerId);
     const start = svgPoint(event);
     source._ghost = document.createElementNS(ns, 'circle');
@@ -1157,6 +1160,7 @@ document.querySelectorAll('.legend-source').forEach(source => {
   const finishDrop = event => {
     if (!source._dragging) return;
     source._dragging = false;
+    svg.classList.remove('is-dragging');
     source._ghost.remove();
     const position = svgPoint(event);
     const target = getDropTarget(position);
@@ -1175,6 +1179,7 @@ document.querySelectorAll('.legend-source').forEach(source => {
   source.addEventListener('pointercancel', () => {
     if (source._ghost) source._ghost.remove();
     source._dragging = false;
+    svg.classList.remove('is-dragging');
   });
 });
 

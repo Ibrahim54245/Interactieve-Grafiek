@@ -355,7 +355,7 @@ body {
 }
 
 .process-status { color: var(--muted); }
-.process-status[data-state="success"] { color: #147d52; font-weight: 700; }
+.process-status[data-state="success"] { color: #147d52; font-size: 15px; font-weight: 700; }
 .process-status[data-state="error"] { color: #a20c13; font-weight: 700; }
 
 .completion-status {
@@ -507,6 +507,11 @@ svg {
   stroke-width: .8;
   cursor: pointer;
   transition: fill .18s ease, fill-opacity .18s ease, stroke .18s ease, stroke-width .18s ease, filter .18s ease;
+}
+
+#graph.is-dragging .role-band {
+  stroke: #66736f;
+  stroke-width: 1.1;
 }
 
 .role-band-outline {
