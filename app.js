@@ -728,7 +728,7 @@ exportPdfButton.addEventListener('click', async () => {
     const downloadUrl = URL.createObjectURL(pdfBlob);
     const downloadLink = document.createElement('a');
     downloadLink.href = downloadUrl;
-    downloadLink.download = 'Grafiek.pdf';
+    downloadLink.download = 'grafiek.pdf';
     document.body.appendChild(downloadLink);
     downloadLink.click();
     downloadLink.remove();
