@@ -1,5 +1,4 @@
 import 'dotenv/config';
-import { timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createPool } from 'mysql2/promise';
 import cors from 'cors';
@@ -7,6 +6,7 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import jwt from 'jsonwebtoken';
+import { createPasswordHash, validateSignupInput, verifyPassword } from './auth.js';
 import { validateQuickscan } from './validation.js';
 
 const app = express();
@@ -70,13 +70,28 @@ async function initializeDatabase() {
   for (const statement of statements) {
     await pool.query(statement);
   }
+
+  const [admins] = await pool.execute(
+    'SELECT id FROM quickscan_users WHERE email = ? LIMIT 1',
+    [configuration.adminEmail]
+  );
+  if (admins.length === 0) {
+    const credentials = await createPasswordHash(configuration.adminPassword);
+    await pool.execute(
+      'INSERT INTO quickscan_users (email, password_salt, password_hash) VALUES (?, ?, ?)',
+      [configuration.adminEmail, credentials.salt, credentials.hash]
+    );
+  }
 }
 
-function constantTimeEqual(left, right) {
-  const leftBytes = Buffer.from(left);
-  const rightBytes = Buffer.from(right);
-  return leftBytes.length === rightBytes.length &&
-    timingSafeEqual(leftBytes, rightBytes);
+function createSessionToken(email) {
+  const token = jwt.sign({ sub: email }, configuration.jwtSecret, {
+    algorithm: 'HS256',
+    expiresIn: '2h',
+    issuer: 'quickscan-api',
+    audience: 'quickscan-site'
+  });
+  return { token, expiresInSeconds: 7200 };
 }
 
 function requireAuthentication(req, res, next) {
@@ -129,23 +144,54 @@ const loginLimiter = rateLimit({
   message: { error: 'Te veel inlogpogingen. Probeer het later opnieuw.' }
 });
 
-app.post('/api/session', loginLimiter, (req, res) => {
-  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-  const password = typeof req.body?.password === 'string' ? req.body.password : '';
-  const validEmail = constantTimeEqual(email, configuration.adminEmail);
-  const validPassword = constantTimeEqual(password, configuration.adminPassword);
+const signupLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Te veel accountaanvragen. Probeer het later opnieuw.' }
+});
 
-  if (!validEmail || !validPassword) {
-    return res.status(401).json({ error: 'E-mailadres of wachtwoord is onjuist.' });
+app.post('/api/signup', signupLimiter, async (req, res) => {
+  const validation = validateSignupInput(req.body?.email, req.body?.password);
+  if (validation.error) {
+    return res.status(400).json({ error: validation.error });
   }
 
-  const token = jwt.sign({ sub: configuration.adminEmail }, configuration.jwtSecret, {
-    algorithm: 'HS256',
-    expiresIn: '2h',
-    issuer: 'quickscan-api',
-    audience: 'quickscan-site'
-  });
-  return res.json({ token, expiresInSeconds: 7200 });
+  try {
+    const credentials = await createPasswordHash(validation.value.password);
+    await pool.execute(
+      'INSERT INTO quickscan_users (email, password_salt, password_hash) VALUES (?, ?, ?)',
+      [validation.value.email, credentials.salt, credentials.hash]
+    );
+    return res.status(201).json(createSessionToken(validation.value.email));
+  } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'Er bestaat al een account met dit e-mailadres.' });
+    }
+    console.error('Account registration failed:', error);
+    return res.status(500).json({ error: 'Account aanmaken is mislukt.' });
+  }
+});
+
+app.post('/api/session', loginLimiter, async (req, res) => {
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+  try {
+    const [users] = await pool.execute(
+      'SELECT email, password_salt, password_hash FROM quickscan_users WHERE email = ? LIMIT 1',
+      [email]
+    );
+    const user = users[0];
+    if (!user || !(await verifyPassword(password, user.password_salt, user.password_hash))) {
+      return res.status(401).json({ error: 'E-mailadres of wachtwoord is onjuist.' });
+    }
+    return res.json(createSessionToken(user.email));
+  } catch (error) {
+    console.error('Database login failed:', error);
+    return res.status(500).json({ error: 'Aanmelden is mislukt door een serverfout.' });
+  }
 });
 
 app.post('/api/quickscans', requireAuthentication, async (req, res) => {

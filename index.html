@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob:; connect-src 'self' https://*.up.railway.app; font-src 'self'; frame-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob:; connect-src 'self' https://*.up.railway.app http://127.0.0.1:3000 http://localhost:3000; font-src 'self'; frame-src 'none'" />
   <title>Veilige en integere leer- en werkomgeving</title>
-  <link rel="stylesheet" href="styles.css?v=reference-wheel-v31" />
+  <link rel="stylesheet" href="styles.css?v=reference-wheel-v32" />
 </head>
 <body>
   <!-- Laadscherm dat automatisch verdwijnt zodra de grafiek klaar is. -->
@@ -173,7 +173,7 @@
     <button id="database-login-close" class="guide-close" type="button" aria-label="Inlogvenster sluiten">×</button>
     <span class="guide-kicker">VEILIGE DATABASE</span>
     <h2 id="database-login-title">Aanmelden om op te slaan</h2>
-    <p>Alleen bevoegde gebruikers kunnen quickscans opslaan.</p>
+    <p>Log in of maak een account aan om quickscans op te slaan.</p>
     <form id="database-login-form" class="database-login-form">
       <label for="database-email">E-mailadres</label>
       <input id="database-email" name="email" type="email" autocomplete="username" required>
@@ -182,12 +182,27 @@
       <span id="database-login-status" class="database-status" role="status" aria-live="polite"></span>
       <div class="database-login-actions">
         <button id="database-login-submit" class="account-button" type="submit">Aanmelden en opslaan</button>
+        <button id="database-signup-toggle" class="account-button" type="button">Account aanmaken</button>
         <button id="database-login-cancel" class="account-button database-cancel-button" type="button">Annuleren</button>
+      </div>
+    </form>
+    <form id="database-signup-form" class="database-login-form" hidden>
+      <label for="database-signup-email">E-mailadres</label>
+      <input id="database-signup-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <label for="database-signup-password">Wachtwoord (minimaal 12 tekens)</label>
+      <input id="database-signup-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+      <label for="database-signup-confirm">Herhaal wachtwoord</label>
+      <input id="database-signup-confirm" name="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+      <span id="database-signup-status" class="database-status" role="status" aria-live="polite"></span>
+      <div class="database-login-actions">
+        <button id="database-signup-submit" class="account-button" type="submit">Account maken en opslaan</button>
+        <button id="database-signup-login" class="account-button" type="button">Ik heb al een account</button>
+        <button id="database-signup-cancel" class="account-button database-cancel-button" type="button">Annuleren</button>
       </div>
     </form>
   </dialog>
 
-  <script src="api-config.js?v=quickscan-v1"></script>
-  <script src="app.js?v=quickscan-v40"></script>
+  <script src="api-config.js?v=quickscan-v2"></script>
+  <script src="app.js?v=quickscan-v41"></script>
 </body>
 </html>

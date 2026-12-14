@@ -967,6 +967,9 @@ const databaseLoginDialog = document.getElementById('database-login-dialog');
 const databaseLoginForm = document.getElementById('database-login-form');
 const databaseLoginStatus = document.getElementById('database-login-status');
 const databaseLoginSubmit = document.getElementById('database-login-submit');
+const databaseSignupForm = document.getElementById('database-signup-form');
+const databaseSignupStatus = document.getElementById('database-signup-status');
+const databaseSignupSubmit = document.getElementById('database-signup-submit');
 let databaseAccessToken = '';
 let saveAfterLogin = false;
 
@@ -974,6 +977,13 @@ function setDatabaseStatus(element, message, state = '') {
   element.textContent = message;
   if (state) element.dataset.state = state;
   else delete element.dataset.state;
+}
+
+function showDatabaseLoginDialog() {
+  databaseLoginForm.hidden = false;
+  databaseSignupForm.hidden = true;
+  setDatabaseStatus(databaseSignupStatus, '');
+  if (!databaseLoginDialog.open) databaseLoginDialog.showModal();
 }
 
 function getQuickscanPayload() {
@@ -1028,7 +1038,7 @@ async function saveQuickscan() {
   if (!databaseAccessToken) {
     saveAfterLogin = true;
     setDatabaseStatus(databaseLoginStatus, 'Meld aan om deze quickscan op te slaan.');
-    if (!databaseLoginDialog.open) databaseLoginDialog.showModal();
+    showDatabaseLoginDialog();
     return;
   }
 
@@ -1049,7 +1059,7 @@ async function saveQuickscan() {
       databaseAccessToken = '';
       saveAfterLogin = true;
       setDatabaseStatus(databaseLoginStatus, 'Je sessie is verlopen. Meld opnieuw aan.');
-      if (!databaseLoginDialog.open) databaseLoginDialog.showModal();
+      showDatabaseLoginDialog();
       return;
     }
     if (!response.ok) throw new Error(result.error || 'Opslaan in de database is mislukt.');
@@ -1064,6 +1074,20 @@ async function saveQuickscan() {
 }
 
 saveDatabaseButton.addEventListener('click', saveQuickscan);
+
+async function useDatabaseSession(result) {
+  if (typeof result.token !== 'string' || !result.token) {
+    throw new Error('De API heeft geen geldige sessie teruggegeven.');
+  }
+  databaseAccessToken = result.token;
+  databaseLoginForm.reset();
+  databaseSignupForm.reset();
+  databaseLoginDialog.close();
+  if (saveAfterLogin) {
+    saveAfterLogin = false;
+    await saveQuickscan();
+  }
+}
 
 databaseLoginForm.addEventListener('submit', async event => {
   event.preventDefault();
@@ -1088,16 +1112,7 @@ databaseLoginForm.addEventListener('submit', async event => {
       setDatabaseStatus(databaseLoginStatus, result.error || 'Aanmelden is mislukt.', 'error');
       return;
     }
-    if (typeof result.token !== 'string' || !result.token) {
-      throw new Error('De API heeft geen geldige sessie teruggegeven.');
-    }
-    databaseAccessToken = result.token;
-    databaseLoginForm.reset();
-    databaseLoginDialog.close();
-    if (saveAfterLogin) {
-      saveAfterLogin = false;
-      await saveQuickscan();
-    }
+    await useDatabaseSession(result);
   } catch (error) {
     console.error('Database login failed:', error);
     setDatabaseStatus(databaseLoginStatus, error.message || 'Aanmelden bij de database is mislukt.', 'error');
@@ -1106,10 +1121,66 @@ databaseLoginForm.addEventListener('submit', async event => {
   }
 });
 
+databaseSignupForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!quickscanApiBaseUrl) {
+    setDatabaseStatus(databaseSignupStatus, 'Databaseopslag is nog niet geconfigureerd.', 'error');
+    return;
+  }
+
+  const email = document.getElementById('database-signup-email').value.trim();
+  const password = document.getElementById('database-signup-password').value;
+  const confirmation = document.getElementById('database-signup-confirm').value;
+  if (password !== confirmation) {
+    setDatabaseStatus(databaseSignupStatus, 'De wachtwoorden komen niet overeen.', 'error');
+    return;
+  }
+
+  databaseSignupSubmit.disabled = true;
+  setDatabaseStatus(databaseSignupStatus, 'Account aanmaken...');
+  try {
+    const response = await fetch(`${quickscanApiBaseUrl}/api/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      setDatabaseStatus(databaseSignupStatus, result.error || 'Account aanmaken is mislukt.', 'error');
+      return;
+    }
+    await useDatabaseSession(result);
+  } catch (error) {
+    console.error('Database account registration failed:', error);
+    setDatabaseStatus(databaseSignupStatus, error.message || 'Account aanmaken is mislukt.', 'error');
+  } finally {
+    databaseSignupSubmit.disabled = false;
+  }
+});
+
+document.getElementById('database-signup-toggle').addEventListener('click', () => {
+  document.getElementById('database-signup-email').value =
+    document.getElementById('database-email').value.trim();
+  setDatabaseStatus(databaseLoginStatus, '');
+  setDatabaseStatus(databaseSignupStatus, '');
+  databaseLoginForm.hidden = true;
+  databaseSignupForm.hidden = false;
+});
+
+document.getElementById('database-signup-login').addEventListener('click', () => {
+  setDatabaseStatus(databaseLoginStatus, '');
+  setDatabaseStatus(databaseSignupStatus, '');
+  databaseSignupForm.hidden = true;
+  databaseLoginForm.hidden = false;
+});
+
 document.getElementById('database-login-close').addEventListener('click', () => {
   databaseLoginDialog.close();
 });
 document.getElementById('database-login-cancel').addEventListener('click', () => {
+  databaseLoginDialog.close();
+});
+document.getElementById('database-signup-cancel').addEventListener('click', () => {
   databaseLoginDialog.close();
 });
 

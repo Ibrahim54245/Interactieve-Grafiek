@@ -135,6 +135,8 @@ body {
   margin-top: 20px;
 }
 
+.database-login-form[hidden] { display: none; }
+
 .database-login-form label {
   font-size: 13px;
   font-weight: 700;
