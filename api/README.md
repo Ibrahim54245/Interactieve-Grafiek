@@ -11,6 +11,8 @@ The website is static, so it sends completed assessments to this separate API. U
 
 The graph maps chance rings to `1 = zelden`, `2 = soms`, `3 = vaak`, and consequence colors to `1 = groen`, `2 = oranje`, `3 = rood`. A save is accepted only with all 11 topics and values from 1 to 3.
 
+When no API URL is configured, GitHub Pages saves completed scans in the current browser's local storage instead. Those scans do not sync to other devices and are not visible in MariaDB or phpMyAdmin; use the PDF export to keep a separate copy.
+
 ## Deploy on Railway
 
 1. Create a Railway project and add a managed MySQL service.

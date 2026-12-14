@@ -972,6 +972,12 @@ const databaseSignupStatus = document.getElementById('database-signup-status');
 const databaseSignupSubmit = document.getElementById('database-signup-submit');
 let databaseAccessToken = '';
 let saveAfterLogin = false;
+const localQuickscanStorageKey = 'interactieve-grafiek-quickscans-v1';
+
+if (!quickscanApiBaseUrl) {
+  saveDatabaseButton.textContent = 'Opslaan op dit apparaat';
+  setDatabaseStatus(databaseStatus, 'Zonder database-API worden quickscans alleen in deze browser opgeslagen.');
+}
 
 function setDatabaseStatus(element, message, state = '') {
   element.textContent = message;
@@ -1022,18 +1028,55 @@ function getQuickscanPayload() {
   };
 }
 
-async function saveQuickscan() {
-  if (!quickscanApiBaseUrl) {
-    setDatabaseStatus(
-      databaseStatus,
-      'Databaseopslag is nog niet geconfigureerd. Stel eerst de Railway API-URL in.',
-      'error'
-    );
-    return;
+function saveQuickscanLocally(payload) {
+  const storedScans = localStorage.getItem(localQuickscanStorageKey);
+  let scans = [];
+  if (storedScans !== null) {
+    try {
+      scans = JSON.parse(storedScans);
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        throw new Error('Lokale quickscan-opslag is beschadigd en is niet overschreven.');
+      }
+      throw error;
+    }
   }
+  if (!Array.isArray(scans)) {
+    throw new Error('Lokale quickscan-opslag is ongeldig en is niet overschreven.');
+  }
+  scans.push({
+    id: globalThis.crypto?.randomUUID
+      ? globalThis.crypto.randomUUID()
+      : String(Date.now()),
+    savedAt: new Date().toISOString(),
+    ...payload
+  });
+  localStorage.setItem(localQuickscanStorageKey, JSON.stringify(scans));
+  return scans.length;
+}
 
+async function saveQuickscan() {
   const payload = getQuickscanPayload();
   if (!payload) return;
+
+  if (!quickscanApiBaseUrl) {
+    try {
+      const savedCount = saveQuickscanLocally(payload);
+      setDatabaseStatus(
+        databaseStatus,
+        `Quickscan lokaal opgeslagen op dit apparaat (${savedCount}).`,
+        'success'
+      );
+    } catch (error) {
+      console.error('Local quickscan save failed:', error);
+      setDatabaseStatus(
+        databaseStatus,
+        error.message || 'Opslaan in deze browser is mislukt.',
+        'error'
+      );
+    }
+    return;
+  }
 
   if (!databaseAccessToken) {
     saveAfterLogin = true;
