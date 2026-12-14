@@ -24,6 +24,7 @@
     <div id="account-bar" class="account-bar">
       <button id="export-pdf" class="account-button export-button" type="button">Exporteer als PDF</button>
       <span id="export-status" class="export-status" role="status" aria-live="polite"></span>
+      <button id="saved-scans-button" class="account-button" type="button">Opgeslagen scans</button>
       <button id="guide-toggle" class="account-button" type="button">Handleiding</button>
     </div>
     <div id="consequence-tooltip" class="consequence-tooltip" role="tooltip" aria-hidden="true"></div>
@@ -169,6 +170,14 @@
     </div>
   </dialog>
 
+  <dialog id="saved-scans-dialog" class="guide-dialog saved-scans-dialog" aria-labelledby="saved-scans-title">
+    <button id="saved-scans-close" class="guide-close" type="button" aria-label="Venster sluiten">×</button>
+    <span class="guide-kicker">LOKALE OPBERGING</span>
+    <h2 id="saved-scans-title">Opgeslagen scans</h2>
+    <p id="saved-scans-empty">Geen scans gevonden in deze browser.</p>
+    <div id="saved-scans-list" class="saved-scans-list"></div>
+  </dialog>
+
   <dialog id="database-login-dialog" class="guide-dialog database-dialog" aria-labelledby="database-login-title">
     <button id="database-login-close" class="guide-close" type="button" aria-label="Inlogvenster sluiten">×</button>
     <span class="guide-kicker">VEILIGE DATABASE</span>
@@ -203,6 +212,6 @@
   </dialog>
 
   <script src="api-config.js?v=quickscan-v2"></script>
-  <script src="app.js?v=quickscan-v42"></script>
+  <script src="app.js?v=quickscan-v43"></script>
 </body>
 </html>

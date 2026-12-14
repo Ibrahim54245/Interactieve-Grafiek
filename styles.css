@@ -179,6 +179,37 @@ body {
 
 .database-save-button { width: 100%; }
 
+.saved-scans-dialog {
+  width: min(620px, calc(100vw - 32px));
+}
+
+.saved-scans-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.saved-scan-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.saved-scan-item strong,
+.saved-scan-item small {
+  display: block;
+}
+
+.saved-scan-item small {
+  margin-top: 3px;
+  color: var(--muted);
+}
+
 .database-status {
   color: var(--muted);
   font-size: 13px;

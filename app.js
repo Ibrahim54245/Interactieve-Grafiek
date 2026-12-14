@@ -973,6 +973,11 @@ const databaseSignupSubmit = document.getElementById('database-signup-submit');
 let databaseAccessToken = '';
 let saveAfterLogin = false;
 const localQuickscanStorageKey = 'interactieve-grafiek-quickscans-v1';
+const savedScansButton = document.getElementById('saved-scans-button');
+const savedScansDialog = document.getElementById('saved-scans-dialog');
+const savedScansList = document.getElementById('saved-scans-list');
+const savedScansEmpty = document.getElementById('saved-scans-empty');
+const savedScansClose = document.getElementById('saved-scans-close');
 
 if (!quickscanApiBaseUrl) {
   saveDatabaseButton.textContent = 'Opslaan op dit apparaat';
@@ -1117,6 +1122,79 @@ async function saveQuickscan() {
 }
 
 saveDatabaseButton.addEventListener('click', saveQuickscan);
+
+function readLocalQuickscans() {
+  const storedScans = localStorage.getItem(localQuickscanStorageKey);
+  if (storedScans === null) return [];
+  try {
+    const scans = JSON.parse(storedScans);
+    return Array.isArray(scans) ? scans : [];
+  } catch {
+    return [];
+  }
+}
+
+function restoreLocalQuickscan(scan) {
+  markerElements.splice(0).forEach(marker => marker.remove());
+  markersCleared = false;
+  savedProcessName = scan.processName;
+  processInput.value = scan.processName;
+  horaReferenceInput.value = scan.horaReference || '';
+  localStorage.setItem(processStorageKey, scan.processName);
+
+  const chanceByValue = { 1: 147, 2: 217, 3: 287 };
+  const colorByValue = { 1: 'green', 2: 'orange', 3: 'red' };
+  scan.items.forEach(item => {
+    const topicIndex = topics.findIndex(topic => topic.n === item.topicId);
+    if (topicIndex < 0) return;
+    const topic = topics[topicIndex];
+    const angle = (topic.a + topic.b) / 2;
+    const position = point(chanceByValue[item.chance] || 147, angle);
+    createPlacedMarker(colorByValue[item.consequence] || 'green', { x: position[0], y: position[1] }, false);
+  });
+
+  updateCompletionStatus();
+  saveMarkerPositions();
+  savedScansDialog.close();
+  renderOverview();
+  setDatabaseStatus(databaseStatus, `Scan "${scan.processName}" uit deze browser geladen.`, 'success');
+}
+
+function renderSavedScans() {
+  const scans = readLocalQuickscans();
+  savedScansList.replaceChildren();
+  savedScansEmpty.hidden = scans.length > 0;
+  savedScansEmpty.textContent = scans.length
+    ? ''
+    : 'Geen scans gevonden in deze browser.';
+
+  [...scans].reverse().forEach(scan => {
+    const item = document.createElement('div');
+    item.className = 'saved-scan-item';
+    const details = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = scan.processName || 'Naamloos proces';
+    const date = document.createElement('small');
+    date.textContent = scan.savedAt
+      ? new Date(scan.savedAt).toLocaleString('nl-NL')
+      : 'Datum onbekend';
+    details.append(name, date);
+
+    const restore = document.createElement('button');
+    restore.type = 'button';
+    restore.className = 'account-button';
+    restore.textContent = 'Laden';
+    restore.addEventListener('click', () => restoreLocalQuickscan(scan));
+    item.append(details, restore);
+    savedScansList.append(item);
+  });
+}
+
+savedScansButton.addEventListener('click', () => {
+  renderSavedScans();
+  if (!savedScansDialog.open) savedScansDialog.showModal();
+});
+savedScansClose.addEventListener('click', () => savedScansDialog.close());
 
 async function useDatabaseSession(result) {
   if (typeof result.token !== 'string' || !result.token) {
