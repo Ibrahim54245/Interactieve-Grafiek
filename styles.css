@@ -125,6 +125,68 @@ body {
   font-size: clamp(24px, 4vw, 32px);
 }
 
+.database-dialog {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.database-login-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.database-login-form label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.database-login-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--navy);
+  font: inherit;
+}
+
+.database-login-form input:focus-visible {
+  outline: 3px solid #22b98255;
+  border-color: #168963;
+}
+
+.database-login-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.database-cancel-button {
+  border-color: #64748b;
+  background: #64748b;
+}
+
+.database-save-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.database-save-button { width: 100%; }
+
+.database-status {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.database-status:empty { display: none; }
+.database-status[data-state="error"] { color: #a20c13; font-weight: 700; }
+.database-status[data-state="success"] { color: #147d52; font-weight: 700; }
+
 .guide-intro {
   margin: 0;
   color: #52636a;

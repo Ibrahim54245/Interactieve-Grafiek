@@ -114,6 +114,8 @@ const roleBands = [
   { role: 'beperkt', innerRadius: 182, outerRadius: 252 },
   { role: 'belangrijk', innerRadius: 252, outerRadius: 322 }
 ];
+const chanceValueByRole = { geen: 1, beperkt: 2, belangrijk: 3 };
+const consequenceValueByColor = { green: 1, orange: 2, red: 3 };
 const markerElements = [];
 let markersCleared = false;
 
@@ -413,6 +415,7 @@ const markerGroup = document.getElementById('markers');
 const resetButton = document.getElementById('reset-markers');
 const processForm = document.getElementById('process-form');
 const processInput = document.getElementById('process-name');
+const horaReferenceInput = document.getElementById('hora-reference');
 const processStatus = document.getElementById('process-status');
 const completionStatus = document.getElementById('completion-status');
 const topicProgress = document.getElementById('topic-progress');
@@ -838,13 +841,17 @@ function getMarkerForTopic(topicIndex) {
   }) ?? null;
 }
 
-function getRoleDefinitionForPosition(position) {
+function getRoleBandForPosition(position) {
   const radius = Math.hypot(Number(position.x) - cx, Number(position.y) - cy);
   const band = roleBands.find(({ innerRadius, outerRadius }) =>
     radius >= innerRadius && radius <= outerRadius
   );
   if (!band) throw new Error('Marker does not belong to a role band.');
-  return roleDefinitions[band.role];
+  return band;
+}
+
+function getRoleDefinitionForPosition(position) {
+  return roleDefinitions[getRoleBandForPosition(position).role];
 }
 
 function getRoleImportanceForMarker(marker) {
@@ -949,6 +956,161 @@ overviewButton.addEventListener('click', renderOverview);
 document.getElementById('overview-close').addEventListener('click', () => {
   overviewPanel.hidden = true;
   overviewButton.setAttribute('aria-expanded', 'false');
+});
+
+const quickscanApiBaseUrl = typeof window.QUICKSCAN_API_BASE_URL === 'string'
+  ? window.QUICKSCAN_API_BASE_URL.trim().replace(/\/+$/, '')
+  : '';
+const saveDatabaseButton = document.getElementById('save-database-button');
+const databaseStatus = document.getElementById('database-status');
+const databaseLoginDialog = document.getElementById('database-login-dialog');
+const databaseLoginForm = document.getElementById('database-login-form');
+const databaseLoginStatus = document.getElementById('database-login-status');
+const databaseLoginSubmit = document.getElementById('database-login-submit');
+let databaseAccessToken = '';
+let saveAfterLogin = false;
+
+function setDatabaseStatus(element, message, state = '') {
+  element.textContent = message;
+  if (state) element.dataset.state = state;
+  else delete element.dataset.state;
+}
+
+function getQuickscanPayload() {
+  const processName = processInput.value.trim();
+  if (!processName || processName !== savedProcessName) {
+    setDatabaseStatus(databaseStatus, 'Vul de procesnaam in en sla deze eerst op met Enter.', 'error');
+    processInput.focus();
+    return null;
+  }
+
+  const items = [];
+  for (const [index, topic] of topics.entries()) {
+    const marker = getMarkerForTopic(index);
+    if (!marker) {
+      setDatabaseStatus(databaseStatus, 'Vul eerst alle 11 onderwerpen in.', 'error');
+      return null;
+    }
+
+    const position = {
+      x: Number(marker.getAttribute('cx')),
+      y: Number(marker.getAttribute('cy'))
+    };
+    const chance = chanceValueByRole[getRoleBandForPosition(position).role];
+    const consequence = consequenceValueByColor[marker.dataset.color];
+    if (!chance || !consequence) {
+      setDatabaseStatus(databaseStatus, 'Een antwoord bevat een ongeldige kans of gevolgwaarde.', 'error');
+      return null;
+    }
+    items.push({ topicId: topic.n, chance, consequence });
+  }
+
+  return {
+    horaReference: horaReferenceInput.value.trim(),
+    processName,
+    items
+  };
+}
+
+async function saveQuickscan() {
+  if (!quickscanApiBaseUrl) {
+    setDatabaseStatus(
+      databaseStatus,
+      'Databaseopslag is nog niet geconfigureerd. Stel eerst de Railway API-URL in.',
+      'error'
+    );
+    return;
+  }
+
+  const payload = getQuickscanPayload();
+  if (!payload) return;
+
+  if (!databaseAccessToken) {
+    saveAfterLogin = true;
+    setDatabaseStatus(databaseLoginStatus, 'Meld aan om deze quickscan op te slaan.');
+    if (!databaseLoginDialog.open) databaseLoginDialog.showModal();
+    return;
+  }
+
+  saveDatabaseButton.disabled = true;
+  saveDatabaseButton.textContent = 'Opslaan...';
+  setDatabaseStatus(databaseStatus, '');
+  try {
+    const response = await fetch(`${quickscanApiBaseUrl}/api/quickscans`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${databaseAccessToken}`
+      },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (response.status === 401) {
+      databaseAccessToken = '';
+      saveAfterLogin = true;
+      setDatabaseStatus(databaseLoginStatus, 'Je sessie is verlopen. Meld opnieuw aan.');
+      if (!databaseLoginDialog.open) databaseLoginDialog.showModal();
+      return;
+    }
+    if (!response.ok) throw new Error(result.error || 'Opslaan in de database is mislukt.');
+    setDatabaseStatus(databaseStatus, `Quickscan opgeslagen in de database (nummer ${result.id}).`, 'success');
+  } catch (error) {
+    console.error('Quickscan save failed:', error);
+    setDatabaseStatus(databaseStatus, error.message || 'Verbinding met de database-API is mislukt.', 'error');
+  } finally {
+    saveDatabaseButton.disabled = false;
+    saveDatabaseButton.textContent = 'Opslaan in database';
+  }
+}
+
+saveDatabaseButton.addEventListener('click', saveQuickscan);
+
+databaseLoginForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!quickscanApiBaseUrl) {
+    setDatabaseStatus(databaseLoginStatus, 'Databaseopslag is nog niet geconfigureerd.', 'error');
+    return;
+  }
+
+  databaseLoginSubmit.disabled = true;
+  setDatabaseStatus(databaseLoginStatus, 'Aanmelden...');
+  try {
+    const response = await fetch(`${quickscanApiBaseUrl}/api/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('database-email').value.trim(),
+        password: document.getElementById('database-password').value
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      setDatabaseStatus(databaseLoginStatus, result.error || 'Aanmelden is mislukt.', 'error');
+      return;
+    }
+    if (typeof result.token !== 'string' || !result.token) {
+      throw new Error('De API heeft geen geldige sessie teruggegeven.');
+    }
+    databaseAccessToken = result.token;
+    databaseLoginForm.reset();
+    databaseLoginDialog.close();
+    if (saveAfterLogin) {
+      saveAfterLogin = false;
+      await saveQuickscan();
+    }
+  } catch (error) {
+    console.error('Database login failed:', error);
+    setDatabaseStatus(databaseLoginStatus, error.message || 'Aanmelden bij de database is mislukt.', 'error');
+  } finally {
+    databaseLoginSubmit.disabled = false;
+  }
+});
+
+document.getElementById('database-login-close').addEventListener('click', () => {
+  databaseLoginDialog.close();
+});
+document.getElementById('database-login-cancel').addEventListener('click', () => {
+  databaseLoginDialog.close();
 });
 
 function svgPoint(event) {
