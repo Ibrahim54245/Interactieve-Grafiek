@@ -1,0 +1,4 @@
+description: Setting controls whether attachments will be displayed on Knowledge articles
+id: 6fb9fea1-8472-49ff-bce4-d04256d3061e
+name: KnowledgeManagement/DisplayNotes
+value: false

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob:; connect-src 'self' https://*.up.railway.app http://127.0.0.1:3000 http://localhost:3000; font-src 'self'; frame-src 'none'" />
+  <title>Veilige en integere leer- en werkomgeving</title>
+  <link rel="stylesheet" href="styles.css?v=reference-wheel-v32" />
+</head>
+<body>
+  <!-- Laadscherm dat automatisch verdwijnt zodra de grafiek klaar is. -->
+  <div id="start-screen" class="start-screen" role="status" aria-label="Grafiek wordt geladen">
+    <div class="start-card">
+      <div class="loading-orbit" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <div class="orbit-center"></div>
+      </div>
+      <p class="loading-label"> Grafiek laden....</p>
+      <div class="loading-track" aria-label="Laden"><div class="loading-progress"></div></div>
+    </div>
+  </div>
+
+  <main class="shell">
+    <div id="account-bar" class="account-bar">
+      <button id="export-pdf" class="account-button export-button" type="button">Exporteer als PDF</button>
+      <span id="export-status" class="export-status" role="status" aria-live="polite"></span>
+      <button id="saved-scans-button" class="account-button" type="button">Opgeslagen scans</button>
+      <button id="guide-toggle" class="account-button" type="button">Handleiding</button>
+    </div>
+    <div id="consequence-tooltip" class="consequence-tooltip" role="tooltip" aria-hidden="true"></div>
+
+    <aside class="process-panel" aria-labelledby="process-panel-title">
+      <h2 id="process-panel-title" class="panel-heading">Proces</h2>
+      <div class="process-form">
+        <label for="hora-reference">HORA-referentie</label>
+        <input id="hora-reference" name="hora-reference" type="text" maxlength="100" placeholder="Optioneel">
+      </div>
+      <form id="process-form" class="process-form">
+        <label for="process-name">Welk proces?</label>
+        <input id="process-name" name="process" type="text" maxlength="100" placeholder="Vul een proces in">
+        <p id="process-status" class="process-status" role="status" aria-live="polite">Druk op Enter om het proces op te slaan.</p>
+      </form>
+      <p id="completion-status" class="completion-status" role="status" aria-live="polite">Let op: niet alles ingevuld</p>
+      <div id="topic-progress" class="topic-progress" role="progressbar" aria-label="Ingevulde thema's" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0">
+        <div id="topic-progress-fill" class="topic-progress-fill"></div>
+      </div>
+      <p id="topic-progress-label" class="topic-progress-label">Begin met een thema</p>
+      <button id="overview-button" class="account-button overview-button" type="button" aria-expanded="false" hidden>Overzicht</button>
+    </aside>
+
+    <!-- Interactieve grafiek in de vorm van een cirkel met verschillende thema's. -->
+    <div class="wheel-area">
+      <svg id="graph" viewBox="0 0 820 820" role="img" aria-label="Interactieve cirkel met elf thema's">
+        <g id="wheel">
+          <defs id="area-label-paths"></defs>
+          <circle cx="410" cy="410" r="370" class="ring"/>
+          <circle cx="410" cy="410" r="322" class="wheel-face"/>
+
+          <g id="sectors"></g>
+          <g id="area-dividers"></g>
+          <circle cx="410" cy="410" r="322" class="role-band-outline"/>
+          <g id="markers"></g>
+          <g id="topic-icons"></g>
+          <g id="topic-labels"></g>
+          <g id="area-labels"></g>
+
+          <circle cx="410" cy="410" r="112" class="center-ring"/>
+          <circle cx="410" cy="410" r="96" class="center-ring-inner"/>
+          <text x="410" y="393" class="label" text-anchor="middle">Veilige en integere</text>
+          <text x="410" y="415" class="label" text-anchor="middle">leer- en</text>
+          <text x="410" y="437" class="label" text-anchor="middle">werkomgeving</text>
+
+        </g>
+      </svg>
+      <button id="reset-markers" class="reset-button" type="button">Keuzes wissen</button>
+    </div>
+
+    <!-- Sleep een gevolgkleur naar het wiel om op die plek een stip te plaatsen. -->
+    <aside class="legend" aria-label="Legenda">
+      <div class="legend-item">
+        <i class="consequence-swatch green legend-source" data-color="green" tabindex="0" aria-label="Sleep de groene stip voor nauwelijks of geen gevolg naar een veld"></i>
+        <span class="legend-text">Nauwelijks of geen gevolg</span>
+      </div>
+      <div class="legend-item">
+        <i class="consequence-swatch orange legend-source" data-color="orange" tabindex="0" aria-label="Sleep de gele stip voor gemiddeld gevolg naar een veld"></i>
+        <span class="legend-text">Gemiddeld gevolg</span>
+      </div>
+      <div class="legend-item">
+        <i class="consequence-swatch red legend-source" data-color="red" tabindex="0" aria-label="Sleep de rode stip voor groot gevolg naar een veld"></i>
+        <span class="legend-text">Groot gevolg</span>
+      </div>
+    </aside>
+
+    <aside id="overview-panel" class="overview-panel stats-panel" aria-labelledby="overview-title" hidden>
+      <button id="overview-close" class="stats-close" type="button" aria-label="Overzicht sluiten">×</button>
+      <span class="stats-kicker">INGEVULDE VELDEN</span>
+      <h2 id="overview-title">Overzicht</h2>
+      <p class="overview-process-row">Proces: <strong id="overview-process"></strong></p>
+      <p id="overview-completion" class="overview-completion"></p>
+      <ol id="overview-answers" class="overview-answers"></ol>
+      <div class="database-save-actions">
+        <button id="save-database-button" class="account-button database-save-button" type="button">Quickscan opslaan</button>
+        <span id="database-status" class="database-status" role="status" aria-live="polite"></span>
+      </div>
+    </aside>
+
+    <!-- Uitgebreide uitleg bij het gekozen onderwerp. -->
+    <section id="topic-focus" class="topic-focus" aria-live="polite" aria-hidden="true">
+      <button id="close-topic" class="topic-close" type="button" aria-label="Onderwerp sluiten">×</button>
+      <span id="topic-number" class="topic-number">01</span>
+      <span id="topic-area" class="topic-area"></span>
+      <span id="topic-answer-status" class="topic-answer-status" data-complete="false">Nog geen keuze</span>
+      <span id="topic-likelihood-status" class="topic-answer-status topic-likelihood-status" data-complete="false">Kans: Nog niet ingevuld</span>
+      <h2 id="topic-title">Onderwerp</h2>
+      <div class="topic-actions">
+        <button id="copy-topic" class="topic-copy-button" type="button">Kopieer samenvatting</button>
+        <span id="copy-topic-status" class="copy-topic-status" role="status" aria-live="polite"></span>
+      </div>
+      <nav class="topic-navigation" aria-label="Thema navigatie">
+        <button id="previous-topic" class="topic-navigation-button" type="button" disabled>← Vorig thema</button>
+        <button id="next-topic" class="topic-navigation-button" type="button" disabled>Volgend thema →</button>
+      </nav>
+      <div class="topic-details">
+        <section>
+          <h3>Beschrijving</h3>
+          <p><strong>Gaat over:</strong> <span id="topic-about"></span></p>
+          <p><strong>Omvat zaken als:</strong> <span id="topic-includes"></span></p>
+        </section>
+        <section>
+          <h3>Afbakening</h3>
+          <p id="topic-scope"></p>
+        </section>
+        <section>
+          <h3>Veiligheidscategorieën</h3>
+          <ul id="topic-categories"></ul>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-title" aria-describedby="guide-intro">
+    <button id="guide-close" class="guide-close" type="button" aria-label="Handleiding sluiten">×</button>
+    <span class="guide-kicker">SNELLE HANDLEIDING</span>
+    <h2 id="guide-title">Hoe werkt de grafiek?</h2>
+    <p id="guide-intro">Zo leg je per onderwerp het gevolg en de kans vast.</p>
+    <ol class="guide-steps">
+      <li>
+        <strong>Vul de HORA-referentie en procesnaam in</strong>
+        <span>De HORA-referentie is optioneel. Typ een procesnaam en druk op Enter om deze in je browser op te slaan.</span>
+      </li>
+      <li>
+        <strong>Bekijk een onderwerp</strong>
+        <span>Klik op een segment van de cirkel om de uitleg en veiligheidscategorieën te openen.</span>
+      </li>
+      <li>
+        <strong>Kies het gevolg</strong>
+        <span>Sleep een groene, gele of rode stip uit de legenda naar het onderwerp. De kleuren staan voor nauwelijks/geen, gemiddeld of groot gevolg.</span>
+      </li>
+      <li>
+        <strong>Geef de kans aan</strong>
+        <span>De afstand tot het middelpunt bepaalt hoe vaak iets voorkomt: dichterbij is zelden, de middelste ring soms en de buitenste ring vaak.</span>
+      </li>
+      <li>
+        <strong>Rond af, sla op en exporteer</strong>
+        <span>Vul alle 11 onderwerpen in. In het overzicht kun je de quickscan opslaan en als PDF exporteren. Zonder gekoppelde database wordt de scan alleen in deze browser bewaard.</span>
+      </li>
+    </ol>
+    <div class="guide-actions">
+      <button id="guide-done" class="account-button" type="button">Begrepen</button>
+    </div>
+  </dialog>
+
+  <dialog id="saved-scans-dialog" class="guide-dialog saved-scans-dialog" aria-labelledby="saved-scans-title">
+    <button id="saved-scans-close" class="guide-close" type="button" aria-label="Venster sluiten">×</button>
+    <span class="guide-kicker">LOKALE OPBERGING</span>
+    <h2 id="saved-scans-title">Opgeslagen scans</h2>
+    <p id="saved-scans-empty">Geen scans gevonden in deze browser.</p>
+    <div id="saved-scans-list" class="saved-scans-list"></div>
+  </dialog>
+
+  <dialog id="database-login-dialog" class="guide-dialog database-dialog" aria-labelledby="database-login-title">
+    <button id="database-login-close" class="guide-close" type="button" aria-label="Inlogvenster sluiten">×</button>
+    <span class="guide-kicker">VEILIGE DATABASE</span>
+    <h2 id="database-login-title">Aanmelden om op te slaan</h2>
+    <p>Log in of maak een account aan om quickscans op te slaan.</p>
+    <form id="database-login-form" class="database-login-form">
+      <label for="database-email">E-mailadres</label>
+      <input id="database-email" name="email" type="email" autocomplete="username" required>
+      <label for="database-password">Wachtwoord</label>
+      <input id="database-password" name="password" type="password" autocomplete="current-password" required>
+      <span id="database-login-status" class="database-status" role="status" aria-live="polite"></span>
+      <div class="database-login-actions">
+        <button id="database-login-submit" class="account-button" type="submit">Aanmelden en opslaan</button>
+        <button id="database-signup-toggle" class="account-button" type="button">Account aanmaken</button>
+        <button id="database-login-cancel" class="account-button database-cancel-button" type="button">Annuleren</button>
+      </div>
+    </form>
+    <form id="database-signup-form" class="database-login-form" hidden>
+      <label for="database-signup-email">E-mailadres</label>
+      <input id="database-signup-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <label for="database-signup-password">Wachtwoord (minimaal 12 tekens)</label>
+      <input id="database-signup-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+      <label for="database-signup-confirm">Herhaal wachtwoord</label>
+      <input id="database-signup-confirm" name="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+      <span id="database-signup-status" class="database-status" role="status" aria-live="polite"></span>
+      <div class="database-login-actions">
+        <button id="database-signup-submit" class="account-button" type="submit">Account maken en opslaan</button>
+        <button id="database-signup-login" class="account-button" type="button">Ik heb al een account</button>
+        <button id="database-signup-cancel" class="account-button database-cancel-button" type="button">Annuleren</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="api-config.js?v=quickscan-v2"></script>
+  <script src="app.js?v=quickscan-v43"></script>
+</body>
+</html>
